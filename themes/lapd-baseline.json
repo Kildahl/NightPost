@@ -1,0 +1,18 @@
+{
+  "Name": "LAPD K-Baseline Cyan",
+  "Background": "#070B10",
+  "HeaderBackground": "#0D1722",
+  "HeaderForeground": "#38BDF8",
+  "BorderColor": "#1E3A5F",
+  "SelectionBackground": "#0284C7",
+  "SelectionForeground": "#F0F9FF",
+  "UnreadForeground": "#7DD3FC",
+  "ReadForeground": "#94A3B8",
+  "ThreadBranchColor": "#22D3EE",
+  "AccentColor": "#38BDF8",
+  "StatusBarBackground": "#0F1B29",
+  "StatusBarForeground": "#E0F2FE",
+  "MutedForeground": "#475569",
+  "InputBackground": "#0C1520",
+  "InputForeground": "#F0F9FF"
+}

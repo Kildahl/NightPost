@@ -1,0 +1,17 @@
+## .NET Core / C#
+[Bb]in/
+[Oo]bj/
+publish/
+*.user
+*.userosscache
+*.suo
+*.userprefs
+
+## Visual Studio & VS Code
+.vs/
+.vscode/
+.idea/
+
+## OS specific
+.DS_Store
+Thumbs.db

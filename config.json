@@ -1,0 +1,16 @@
+{
+  "ActiveTheme": "bladerunner2049",
+  "ThemesDirectory": "/etc/nightpost/themes",
+  "DefaultAccount": "",
+  "VhostsRootPath": "/var/mail/vhosts",
+  "RootMboxPath": "/var/mail/mail",
+  "AliasesFilePath": "/etc/aliases",
+  "SendmailPath": "/usr/sbin/sendmail",
+  "VmailUid": -1,
+  "VmailGid": -1,
+  "DefaultAttachmentsSaveDirectory": "",
+  "DisplayNames": {
+    "root": "root (System Spool)",
+    "joi@wallace.com": "Joi"
+  }
+}

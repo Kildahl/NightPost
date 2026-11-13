@@ -1,0 +1,18 @@
+{
+  "Name": "Las Vegas 2049 Amber",
+  "Background": "#140C06",
+  "HeaderBackground": "#24150B",
+  "HeaderForeground": "#FF9E3B",
+  "BorderColor": "#5C3418",
+  "SelectionBackground": "#D96B27",
+  "SelectionForeground": "#FFFDF9",
+  "UnreadForeground": "#FFD166",
+  "ReadForeground": "#C29B78",
+  "ThreadBranchColor": "#FF5722",
+  "AccentColor": "#FFB703",
+  "StatusBarBackground": "#1F1209",
+  "StatusBarForeground": "#F5E6D3",
+  "MutedForeground": "#8C6546",
+  "InputBackground": "#1C1008",
+  "InputForeground": "#FFF8F0"
+}

@@ -1,0 +1,162 @@
+# NightPost ◈
+
+[![CI](https://github.com/Kildahl/NightPost/actions/workflows/ci.yml/badge.svg)](https://github.com/Kildahl/NightPost/actions/workflows/ci.yml)
+![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
+![Platform](https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black)
+[![License: MIT](https://img.shields.io/badge/License-MIT-00BCD4.svg)](LICENSE)
+
+> **A sleek, 24-bit TrueColor terminal mail client for Linux.**  
+> Crafted with a cyber-noir **Blade Runner 2049** aesthetic, full conversation threading, multi-account auto-discovery, and dual Maildir++ / mbox support.
+
+![NightPost Demo](docs/assets/nightpost-demo.gif)
+
+---
+
+## Features
+
+- **24-bit TrueColor Terminal User Interface**: Atomic flicker-free rendering with high-contrast, neon-styled color themes inspired by cyberpunk cinema.
+- **Full Conversation Threading**: Automatically groups related emails using standard `Message-ID`, `In-Reply-To`, and `References` headers, displaying chronological reply trees with visual connectors (`└─ `).
+- **Dual Maildir++ & mbox Engine**:
+  - **Maildir++**: Native support for virtual domains (`new/`, `cur/`, `tmp/`, `.Trash`, `.Sent`, and custom folders).
+  - **mbox Spools**: Full support for system user spools (`/var/mail/mail`), user archives (`~/mbox`), dedicated trash (`~/.nightpost/trash.mbox`), and custom mbox folders (`~/.nightpost/folders/*.mbox`).
+- **Multi-Account Auto-Discovery**: Automatically resolves available accounts from `/var/mail/vhosts`, `/etc/aliases`, `$MAIL`, `/var/mail`, `/var/spool/mail`, and the current Linux session user.
+- **Fast Numeric Jump-to-ID**: Quickly jump to any email in large inboxes simply by typing its sequential numeric ID (`0`-`9`).
+- **Rich Message Reader**: Formatted headers, automatic HTML-to-plaintext conversion, attachment viewer with direct export to disk (`s`), and word wrapping.
+- **Integrated Composer**: Compose new emails (`n`) or reply (`r`) with automated `Re:` prefixing and quote indentation, delivered locally via `sendmail`.
+- **Wide Unicode & Emoji Alignment**: Built-in Unicode character width engine ensuring emojis (such as `✅` or `🍺`) and East Asian glyphs never break table column alignment.
+
+---
+
+## Screenshots & Themes
+
+| Blade Runner 2049 (Default) | LAPD K-Baseline Cyan |
+| :---: | :---: |
+| ![Blade Runner 2049 Inbox](docs/assets/inbox-bladerunner2049.png) | ![LAPD K-Baseline Cyan](docs/assets/theme-lapd-baseline.png) |
+
+| Las Vegas 2049 Amber | Message Reader & Composer |
+| :---: | :---: |
+| ![Las Vegas 2049 Amber](docs/assets/theme-lasvegas-amber.png) | ![Message Reader](docs/assets/reader-view.png) |
+
+<details>
+<summary>View Integrated Composer Screenshot</summary>
+
+![Compose New Mail](docs/assets/compose-view.png)
+
+</details>
+
+---
+
+## Quick Start
+
+### Running NightPost
+If installed system-wide:
+```bash
+# Launch interactive TUI for default account
+nightpost
+
+# Or use the fast 2-letter alias:
+np
+
+# Open a specific account directly:
+np joi@wallace.com
+
+# List discovered accounts and message summaries without opening the TUI:
+np --list
+```
+
+---
+
+## Keyboard Shortcuts
+
+### Inbox View
+| Key | Action |
+| :--- | :--- |
+| `↑` / `↓` | Move selection up or down |
+| `0`–`9` | Type numeric ID to jump directly to any mail |
+| `Enter` | Open selected email |
+| `m` | Move selected email to another folder (Archive, Trash, or custom folder) |
+| `n` | Compose a new email |
+| `d` / `Delete` | Move email to Trash (or permanently delete if already in Trash) |
+| `Tab` | Switch to next discovered email account |
+| `f` | Open folder selector / create new folders |
+| `a` | Open account switcher overlay |
+| `t` | Open theme picker overlay |
+| `q` / `Esc` | Quit NightPost |
+
+### Message Reader View
+| Key | Action |
+| :--- | :--- |
+| `↑` / `↓` | Scroll message body |
+| `r` | Reply to current message |
+| `m` | Move message to folder |
+| `s` | Save attachments to a directory |
+| `d` / `Delete` | Delete current message |
+| `Esc` / `Backspace` | Return to Inbox |
+| `q` | Quit NightPost |
+
+---
+
+## Installation & Building from Source
+
+### Prerequisites
+- Linux (`x86_64` or `arm64`)
+- [.NET 10.0 SDK or Runtime](https://dotnet.microsoft.com/download)
+
+### Build & Deploy
+```bash
+# Clone the repository
+git clone https://github.com/Kildahl/NightPost.git
+cd NightPost
+
+# Build and run tests
+dotnet build NightPost.sln -c Release
+dotnet test NightPost.sln -c Release
+
+# Publish binaries
+sudo dotnet publish src/NightPost/NightPost.csproj -c Release -o /opt/nightpost
+
+# Install bundled themes and default configuration
+sudo mkdir -p /etc/nightpost/themes
+sudo cp themes/*.json /etc/nightpost/themes/
+sudo cp config.json /etc/nightpost/config.json
+
+# Create convenient symlinks
+sudo ln -sf /opt/nightpost/nightpost /usr/local/bin/nightpost
+sudo ln -sf /opt/nightpost/nightpost /usr/local/bin/np
+```
+
+---
+
+## Configuration
+
+Configuration is loaded from `~/.config/nightpost/config.json` or `/etc/nightpost/config.json`:
+
+```json
+{
+  "ActiveTheme": "bladerunner2049",
+  "ThemesDirectory": "/etc/nightpost/themes",
+  "DefaultAccount": "",
+  "VhostsRootPath": "/var/mail/vhosts",
+  "RootMboxPath": "/var/mail/mail",
+  "AliasesFilePath": "/etc/aliases",
+  "SendmailPath": "/usr/sbin/sendmail",
+  "VmailUid": -1,
+  "VmailGid": -1,
+  "DefaultAttachmentsSaveDirectory": "",
+  "DisplayNames": {
+    "root": "root (System Spool)",
+    "joi@wallace.com": "Joi"
+  }
+}
+```
+
+### Themes
+Themes live in `/etc/nightpost/themes/` (or `~/.config/nightpost/themes/`) as simple JSON files:
+- `bladerunner2049.json` (Default dark cyber-noir)
+- `lapd-baseline.json` (Cool cyan / navy terminal)
+- `lasvegas-amber.json` (Warm monochromatic amber terminal)
+
+---
+
+## License
+Licensed under the [MIT License](LICENSE).

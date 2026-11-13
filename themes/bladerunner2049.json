@@ -1,0 +1,18 @@
+{
+  "Name": "Blade Runner 2049",
+  "Background": "#0B0E14",
+  "HeaderBackground": "#121824",
+  "HeaderForeground": "#00E5FF",
+  "BorderColor": "#1F3A52",
+  "SelectionBackground": "#C85A17",
+  "SelectionForeground": "#FFF8E7",
+  "UnreadForeground": "#FFB300",
+  "ReadForeground": "#94A3B8",
+  "ThreadBranchColor": "#FF2A85",
+  "AccentColor": "#00E5FF",
+  "StatusBarBackground": "#151C28",
+  "StatusBarForeground": "#E2E8F0",
+  "MutedForeground": "#64748B",
+  "InputBackground": "#141B26",
+  "InputForeground": "#F8FAFC"
+}

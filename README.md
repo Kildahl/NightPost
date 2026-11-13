@@ -1,22 +1,25 @@
-<p align="center">
-  <img src="docs/assets/nightpost-logo.jpg" alt="NightPost" width="460" />
-</p>
 
-<p align="center">
-  <a href="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml"><img src="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+<div align="center">
+<p>
+  <!--a href="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml"><img src="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml/badge.svg" alt="CI" /></a-->
   <img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET 10" />
   <img src="https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black" alt="Platform" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-00BCD4.svg" alt="License: MIT" /></a>
 </p>
 
-> **An easy-to-use TUI mailbox client to read and write emails on your Linux server.**  
-> Built for Linux mail servers with full conversation threading, multi-account auto-discovery, and dual **Maildir++** / **mbox** support:
-> - **Maildir++**: Stores each email as an individual file across `new/`, `cur/`, and `tmp/` directories (commonly used by Postfix and Dovecot virtual mailboxes).
-> - **mbox**: Stores emails sequentially in a single mailbox file (commonly used for local system spools like `/var/mail/mail` and `~/mbox`).
 
-![NightPost Demo](docs/assets/nightpost-demo.gif)
+  <img src="docs/assets/nightpost-logo.jpg" alt="NightPost"/>
 
----
+<br />
+<h1> Easy-to-use TUI mailbox client to read and write emails on your Linux mail server. </h1>
+
+<img src="docs/assets/nightpost-demo.gif" alt="NightPost Demo"/>
+</div>
+
+Built for Linux mail servers with full conversation threading, multi-account auto-discovery, and dual **Maildir++** / **mbox** support:
+ - **Maildir++**: Stores each email as an individual file across `new/`, `cur/`, and `tmp/` directories (commonly used by Postfix and Dovecot virtual mailboxes).
+ - **mbox**: Stores emails sequentially in a single mailbox file (commonly used for local system spools like `/var/mail/mail` and `~/mbox`).
+
 
 ## Features
 
@@ -31,7 +34,6 @@
 - **Integrated Composer**: Compose new emails (`n`) or reply (`r`), delivered locally via `sendmail`.
 - **Wide Unicode & Emoji Alignment**: Built-in Unicode character width engine ensuring emojis (such as `✅` or `🍺`) align cleanly in table columns.
 
----
 
 ## Screenshots & Themes
 
@@ -42,15 +44,6 @@
 | Las Vegas 2049 Amber | Message Reader & Composer |
 | :---: | :---: |
 | ![Las Vegas 2049 Amber](docs/assets/theme-lasvegas-amber.png) | ![Message Reader](docs/assets/reader-view.png) |
-
-<details>
-<summary>View Integrated Composer Screenshot</summary>
-
-![Compose New Mail](docs/assets/compose-view.png)
-
-</details>
-
----
 
 ## Quick Start
 
@@ -69,8 +62,6 @@ np joi@wallace.com
 # List discovered accounts and message summaries without opening the TUI:
 np --list
 ```
-
----
 
 ## Keyboard Shortcuts
 
@@ -100,7 +91,6 @@ np --list
 | `Esc` / `Backspace` | Return to Inbox |
 | `q` | Quit NightPost |
 
----
 
 ## Installation & Building from Source
 
@@ -131,8 +121,6 @@ sudo ln -sf /opt/nightpost/nightpost /usr/local/bin/nightpost
 sudo ln -sf /opt/nightpost/nightpost /usr/local/bin/np
 ```
 
----
-
 ## Configuration
 
 Configuration is loaded from `~/.config/nightpost/config.json` or `/etc/nightpost/config.json`:
@@ -162,7 +150,6 @@ Themes live in `/etc/nightpost/themes/` (or `~/.config/nightpost/themes/`) as si
 - `lapd-baseline.json` (Cool cyan / navy terminal)
 - `lasvegas-amber.json` (Warm monochromatic amber terminal)
 
----
 
 ## License
 Licensed under the [MIT License](LICENSE).

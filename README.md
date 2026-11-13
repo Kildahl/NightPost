@@ -5,8 +5,10 @@
 ![Platform](https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black)
 [![License: MIT](https://img.shields.io/badge/License-MIT-00BCD4.svg)](LICENSE)
 
-> **A sleek, 24-bit TrueColor terminal mail client for Linux.**  
-> Crafted with a cyber-noir **Blade Runner 2049** aesthetic, full conversation threading, multi-account auto-discovery, and dual Maildir++ / mbox support.
+> **An easy-to-use TUI mailbox client to read and write emails on your Linux server.**  
+> Built for Linux mail servers with full conversation threading, multi-account auto-discovery, and dual **Maildir++** / **mbox** support:
+> - **Maildir++**: Stores each email as an individual file across `new/`, `cur/`, and `tmp/` directories (commonly used by Postfix and Dovecot virtual mailboxes).
+> - **mbox**: Stores emails sequentially in a single mailbox file (commonly used for local system spools like `/var/mail/mail` and `~/mbox`).
 
 ![NightPost Demo](docs/assets/nightpost-demo.gif)
 
@@ -14,7 +16,7 @@
 
 ## Features
 
-- **24-bit TrueColor Terminal User Interface**: Atomic flicker-free rendering with high-contrast, neon-styled color themes inspired by cyberpunk cinema.
+- **Terminal User Interface**: Atomic, flicker-free rendering with customizable color themes.
 - **Full Conversation Threading**: Automatically groups related emails using standard `Message-ID`, `In-Reply-To`, and `References` headers, displaying chronological reply trees with visual connectors (`└─ `).
 - **Dual Maildir++ & mbox Engine**:
   - **Maildir++**: Native support for virtual domains (`new/`, `cur/`, `tmp/`, `.Trash`, `.Sent`, and custom folders).
@@ -22,8 +24,8 @@
 - **Multi-Account Auto-Discovery**: Automatically resolves available accounts from `/var/mail/vhosts`, `/etc/aliases`, `$MAIL`, `/var/mail`, `/var/spool/mail`, and the current Linux session user.
 - **Fast Numeric Jump-to-ID**: Quickly jump to any email in large inboxes simply by typing its sequential numeric ID (`0`-`9`).
 - **Rich Message Reader**: Formatted headers, automatic HTML-to-plaintext conversion, attachment viewer with direct export to disk (`s`), and word wrapping.
-- **Integrated Composer**: Compose new emails (`n`) or reply (`r`) with automated `Re:` prefixing and quote indentation, delivered locally via `sendmail`.
-- **Wide Unicode & Emoji Alignment**: Built-in Unicode character width engine ensuring emojis (such as `✅` or `🍺`) and East Asian glyphs never break table column alignment.
+- **Integrated Composer**: Compose new emails (`n`) or reply (`r`), delivered locally via `sendmail`.
+- **Wide Unicode & Emoji Alignment**: Built-in Unicode character width engine ensuring emojis (such as `✅` or `🍺`) align cleanly in table columns.
 
 ---
 

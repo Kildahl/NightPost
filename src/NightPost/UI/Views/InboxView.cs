@@ -280,10 +280,10 @@ public sealed class InboxView
             }
         }
 
-        string titleLeft = $" ◈ NIGHTPOST // {folderName.ToUpperInvariant()} — {account.EmailAddress}";
+        string titleSuffix = $" // {folderName.ToUpperInvariant()} — {account.EmailAddress}";
         string titleRight = $"Total: {items.Count}  Unread: {unreadCount} ";
-        buffer.WriteText(0, 0, titleLeft, theme.HeaderForeground, theme.HeaderBackground, bold: true);
-        if (width > titleLeft.Length + titleRight.Length + 2)
+        int titleLeftLength = TopBarHelper.WriteBrandTitle(buffer, theme, titleSuffix, width);
+        if (width > titleLeftLength + titleRight.Length + 2)
         {
             buffer.WriteText(width - titleRight.Length, 0, titleRight, theme.UnreadForeground, theme.HeaderBackground, bold: true);
         }

@@ -169,8 +169,7 @@ public sealed class OpenMailView
 
         // Top bar (row 0)
         buffer.FillRect(0, 0, width, 1, ' ', theme.HeaderForeground, theme.HeaderBackground, bold: true);
-        string topTitle = $" ◈ NIGHTPOST // MESSAGE #{_currentMail.SequentialId} — {account.EmailAddress}";
-        buffer.WriteText(0, 0, topTitle, theme.HeaderForeground, theme.HeaderBackground, bold: true, width);
+        TopBarHelper.WriteBrandTitle(buffer, theme, $" // MESSAGE #{_currentMail.SequentialId} — {account.EmailAddress}", width);
 
         // Header panel rows
         bool hasCc = !string.IsNullOrWhiteSpace(_currentMail.CcFull);

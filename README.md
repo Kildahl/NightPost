@@ -1,9 +1,13 @@
-# NightPost ◈
+<p align="center">
+  <img src="docs/assets/nightpost-logo.jpg" alt="NightPost" width="460" />
+</p>
 
-[![CI](https://github.com/Kildahl/NightPost/actions/workflows/ci.yml/badge.svg)](https://github.com/Kildahl/NightPost/actions/workflows/ci.yml)
-![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
-![Platform](https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black)
-[![License: MIT](https://img.shields.io/badge/License-MIT-00BCD4.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml"><img src="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black" alt="Platform" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-00BCD4.svg" alt="License: MIT" /></a>
+</p>
 
 > **An easy-to-use TUI mailbox client to read and write emails on your Linux server.**  
 > Built for Linux mail servers with full conversation threading, multi-account auto-discovery, and dual **Maildir++** / **mbox** support:

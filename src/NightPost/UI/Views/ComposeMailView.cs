@@ -237,10 +237,10 @@ public sealed class ComposeMailView
 
         // Top bar (row 0)
         buffer.FillRect(0, 0, width, 1, ' ', theme.HeaderForeground, theme.HeaderBackground, bold: true);
-        string modeTitle = _replyTarget is not null
-            ? $" ◈ NIGHTPOST // REPLY TO #{_replyTarget.SequentialId} — {account.EmailAddress}"
-            : $" ◈ NIGHTPOST // COMPOSE NEW MAIL — {account.EmailAddress}";
-        buffer.WriteText(0, 0, modeTitle, theme.HeaderForeground, theme.HeaderBackground, bold: true, width);
+        string modeSuffix = _replyTarget is not null
+            ? $" // REPLY TO #{_replyTarget.SequentialId} — {account.EmailAddress}"
+            : $" // COMPOSE NEW MAIL — {account.EmailAddress}";
+        TopBarHelper.WriteBrandTitle(buffer, theme, modeSuffix, width);
 
         // Header envelope box (rows 1..6)
         buffer.FillRect(0, 1, width, 6, ' ', theme.ReadForeground, theme.HeaderBackground);

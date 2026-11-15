@@ -1,168 +1,71 @@
-<!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
-<a id="readme-top"></a>
 
-<!-- PROJECT SHIELDS -->
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-[![CI][ci-shield]][ci-url]
-
-
-
-<!-- PROJECT LOGO -->
-<br />
 <div align="center">
-  <a href="https://github.com/Kildahl/NightPost">
-    <img src="docs/assets/nightpost-logo.png" alt="NightPost Logo" width="460">
-  </a>
+<p>
+  <!--a href="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml"><img src="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml/badge.svg" alt="CI" /></a-->
+  <img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black" alt="Platform" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-00BCD4.svg" alt="License: MIT" /></a>
+</p>
 
-  <p align="center">
-    A sleek, 24-bit TrueColor terminal mail client for Linux — crafted with a cyber-noir <strong>Blade Runner 2049</strong> aesthetic, full conversation threading, multi-account auto-discovery, and dual Maildir++ / mbox support.
-    <br />
-    <a href="#usage"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="#screenshots--themes">View Screenshots</a>
-    &middot;
-    <a href="https://github.com/Kildahl/NightPost/issues/new?labels=bug">Report Bug</a>
-    &middot;
-    <a href="https://github.com/Kildahl/NightPost/issues/new?labels=enhancement">Request Feature</a>
-  </p>
+
+  <img src="docs/assets/nightpost-logo.jpg" alt="NightPost"/>
+
+<br />
+<h1> Easy-to-use TUI mailbox client to read and write emails on your Linux mail server. </h1>
+
+<img src="docs/assets/nightpost-demo.gif" alt="NightPost Demo"/>
 </div>
 
+Built for Linux mail servers with full conversation threading, multi-account auto-discovery, and dual **Maildir++** / **mbox** support:
+ - **Maildir++**: Stores each email as an individual file across `new/`, `cur/`, and `tmp/` directories (commonly used by Postfix and Dovecot virtual mailboxes).
+ - **mbox**: Stores emails sequentially in a single mailbox file (commonly used for local system spools like `/var/mail/mail` and `~/mbox`).
 
 
-<!-- TABLE OF CONTENTS -->
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#usage">Usage</a>
-      <ul>
-        <li><a href="#keyboard-shortcuts">Keyboard Shortcuts</a></li>
-        <li><a href="#configuration--themes">Configuration &amp; Themes</a></li>
-        <li><a href="#screenshots--themes">Screenshots &amp; Themes</a></li>
-      </ul>
-    </li>
-    <li><a href="#roadmap">Roadmap</a></li>
-    <li><a href="#contributing">Contributing</a></li>
-    <li><a href="#license">License</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
-  </ol>
-</details>
+## Features
+
+- **Terminal User Interface**: Atomic, flicker-free rendering with customizable color themes.
+- **Full Conversation Threading**: Automatically groups related emails using standard `Message-ID`, `In-Reply-To`, and `References` headers, displaying chronological reply trees with visual connectors (`└─ `).
+- **Dual Maildir++ & mbox Engine**:
+  - **Maildir++**: Native support for virtual domains (`new/`, `cur/`, `tmp/`, `.Trash`, `.Sent`, and custom folders).
+  - **mbox Spools**: Full support for system user spools (`/var/mail/mail`), user archives (`~/mbox`), dedicated trash (`~/.nightpost/trash.mbox`), and custom mbox folders (`~/.nightpost/folders/*.mbox`).
+- **Multi-Account Auto-Discovery**: Automatically resolves available accounts from `/var/mail/vhosts`, `/etc/aliases`, `$MAIL`, `/var/mail`, `/var/spool/mail`, and the current Linux session user.
+- **Fast Numeric Jump-to-ID**: Quickly jump to any email in large inboxes simply by typing its sequential numeric ID (`0`-`9`).
+- **Rich Message Reader**: Formatted headers, automatic HTML-to-plaintext conversion, attachment viewer with direct export to disk (`s`), and word wrapping.
+- **Integrated Composer**: Compose new emails (`n`) or reply (`r`), delivered locally via `sendmail`.
+- **Wide Unicode & Emoji Alignment**: Built-in Unicode character width engine ensuring emojis (such as `✅` or `🍺`) align cleanly in table columns.
 
 
+## Screenshots & Themes
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
+| Blade Runner 2049 (Default) | LAPD K-Baseline Cyan |
+| :---: | :---: |
+| ![Blade Runner 2049 Inbox](docs/assets/inbox-bladerunner2049.png) | ![LAPD K-Baseline Cyan](docs/assets/theme-lapd-baseline.png) |
 
-[![NightPost Demo][product-screenshot]](docs/assets/nightpost-demo.gif)
+| Las Vegas 2049 Amber | Message Reader & Composer |
+| :---: | :---: |
+| ![Las Vegas 2049 Amber](docs/assets/theme-lasvegas-amber.png) | ![Message Reader](docs/assets/reader-view.png) |
 
-**NightPost** (`nightpost` / `np`) is a fast, zero-bloat terminal mail client built for Linux servers and workstations. It reads local **Maildir++** virtual domain trees and **mbox** spools directly from disk, groups conversations with full RFC 5322 threading, and renders an atomic, flicker-free 24-bit TrueColor interface.
+## Quick Start
 
-Key highlights:
-* **24-bit TrueColor TUI**: High-contrast cyber-noir themes (`bladerunner2049`, `lapd-baseline`, `lasvegas-amber`) switchable live with `t`.
-* **Full Conversation Threading**: Groups messages via `Message-ID`, `In-Reply-To`, and `References` with visual reply trees (`└─ `).
-* **Dual Maildir++ & mbox Engine**: Native virtual domain mailboxes (`new/`, `cur/`, `tmp/`, `.Sent`, `.Trash`, custom folders) alongside `/var/mail/mail`, `~/mbox`, `~/.nightpost/trash.mbox`, and `~/.nightpost/folders/*.mbox`.
-* **Multi-Account Auto-Discovery**: Discovers accounts from `/var/mail/vhosts`, `/etc/aliases`, `$MAIL`, `/var/mail`, `/var/spool/mail`, and `~/Maildir`.
-* **Fast Numeric Jump-to-ID**: Type any sequential ID (`0`–`9`) to jump straight to a message.
-* **Rich Reader & Integrated Composer**: HTML-to-plaintext conversion, attachment export (`s`), replying (`r`), and local delivery via `sendmail`.
-* **Wide Unicode & Emoji Alignment**: Accurate display-width calculation so emojis (`✅`, `🍺`) and East Asian characters never break table columns.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-### Built With
-
-* [![.NET 10][DotNet]][DotNet-url]
-* [![C#][CSharp]][CSharp-url]
-* [![Linux][Linux]][Linux-url]
-* [![MimeKit][MimeKit]][MimeKit-url]
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- GETTING STARTED -->
-## Getting Started
-
-To build and install **NightPost** locally on Linux, follow the steps below.
-
-### Prerequisites
-
-* Linux (`x86_64` or `arm64`)
-* [.NET 10.0 SDK](https://dotnet.microsoft.com/download) (or .NET 10.0 Runtime for pre-published binaries)
-* A local MTA providing `/usr/sbin/sendmail` (optional, required only for sending mail)
-
-### Installation
-
-1. Clone the repository
-   ```sh
-   git clone https://github.com/Kildahl/NightPost.git
-   cd NightPost
-   ```
-2. Build and run the unit tests
-   ```sh
-   dotnet build NightPost.sln -c Release
-   dotnet test NightPost.sln -c Release
-   ```
-3. Publish binaries to `/opt/nightpost`
-   ```sh
-   sudo dotnet publish src/NightPost/NightPost.csproj -c Release -o /opt/nightpost
-   ```
-4. Install the bundled themes and default configuration
-   ```sh
-   sudo mkdir -p /etc/nightpost/themes
-   sudo cp themes/*.json /etc/nightpost/themes/
-   sudo cp config.json /etc/nightpost/config.json
-   ```
-5. Create system-wide symlinks for `nightpost` and the 2-letter alias `np`
-   ```sh
-   sudo ln -sf /opt/nightpost/nightpost /usr/local/bin/nightpost
-   sudo ln -sf /opt/nightpost/nightpost /usr/local/bin/np
-   ```
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- USAGE EXAMPLES -->
-## Usage
-
-```sh
-# Launch interactive TUI (auto-detects account or opens picker)
+### Running NightPost
+If installed system-wide:
+```bash
+# Launch interactive TUI for default account
 nightpost
 
-# Or use the fast 2-letter alias
+# Or use the fast 2-letter alias:
 np
 
-# Open a specific account directly
+# Open a specific account directly:
 np joi@wallace.com
 
-# List discovered accounts and threaded inbox preview without opening the TUI
+# List discovered accounts and message summaries without opening the TUI:
 np --list
 ```
 
-### Keyboard Shortcuts
+## Keyboard Shortcuts
 
-#### Inbox View
+### Inbox View
 | Key | Action |
 | :--- | :--- |
 | `↑` / `↓` | Move selection up or down |
@@ -177,7 +80,7 @@ np --list
 | `t` | Open theme picker overlay |
 | `q` / `Esc` | Quit NightPost |
 
-#### Message Reader View
+### Message Reader View
 | Key | Action |
 | :--- | :--- |
 | `↑` / `↓` | Scroll message body |
@@ -188,9 +91,39 @@ np --list
 | `Esc` / `Backspace` | Return to Inbox |
 | `q` | Quit NightPost |
 
-### Configuration & Themes
 
-NightPost checks `~/.config/nightpost/config.json` first, then `/etc/nightpost/config.json`:
+## Installation & Building from Source
+
+### Prerequisites
+- Linux (`x86_64` or `arm64`)
+- [.NET 10.0 SDK or Runtime](https://dotnet.microsoft.com/download)
+
+### Build & Deploy
+```bash
+# Clone the repository
+git clone https://github.com/Kildahl/NightPost.git
+cd NightPost
+
+# Build and run tests
+dotnet build NightPost.sln -c Release
+dotnet test NightPost.sln -c Release
+
+# Publish binaries
+sudo dotnet publish src/NightPost/NightPost.csproj -c Release -o /opt/nightpost
+
+# Install bundled themes and default configuration
+sudo mkdir -p /etc/nightpost/themes
+sudo cp themes/*.json /etc/nightpost/themes/
+sudo cp config.json /etc/nightpost/config.json
+
+# Create convenient symlinks
+sudo ln -sf /opt/nightpost/nightpost /usr/local/bin/nightpost
+sudo ln -sf /opt/nightpost/nightpost /usr/local/bin/np
+```
+
+## Configuration
+
+Configuration is loaded from `~/.config/nightpost/config.json` or `/etc/nightpost/config.json`:
 
 ```json
 {
@@ -211,118 +144,12 @@ NightPost checks `~/.config/nightpost/config.json` first, then `/etc/nightpost/c
 }
 ```
 
-Bundled themes in `/etc/nightpost/themes/` (or `~/.config/nightpost/themes/`):
-* `bladerunner2049.json` — Default dark cyber-noir
-* `lapd-baseline.json` — Cool cyan / navy terminal
-* `lasvegas-amber.json` — Warm monochromatic amber terminal
-
-### Screenshots & Themes
-
-| Blade Runner 2049 (Default) | LAPD K-Baseline Cyan |
-| :---: | :---: |
-| ![Blade Runner 2049 Inbox](docs/assets/inbox-bladerunner2049.png) | ![LAPD K-Baseline Cyan](docs/assets/theme-lapd-baseline.png) |
-
-| Las Vegas 2049 Amber | Message Reader |
-| :---: | :---: |
-| ![Las Vegas 2049 Amber](docs/assets/theme-lasvegas-amber.png) | ![Message Reader](docs/assets/reader-view.png) |
-
-<details>
-<summary>View Integrated Composer Screenshot</summary>
-
-![Compose New Mail](docs/assets/compose-view.png)
-
-</details>
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+### Themes
+Themes live in `/etc/nightpost/themes/` (or `~/.config/nightpost/themes/`) as simple JSON files:
+- `bladerunner2049.json` (Default dark cyber-noir)
+- `lapd-baseline.json` (Cool cyan / navy terminal)
+- `lasvegas-amber.json` (Warm monochromatic amber terminal)
 
 
-
-<!-- ROADMAP -->
-## Roadmap
-
-- [x] 24-bit TrueColor TUI with live theme switching
-- [x] Full RFC 5322 conversation threading (`Message-ID` / `In-Reply-To` / `References`)
-- [x] Dual Maildir++ and mbox storage engine
-- [x] Multi-account auto-discovery and dynamic `vmail` UID/GID detection
-- [x] Integrated composer, reply quoting, HTML-to-text, and attachment export
-- [ ] Interactive search / filter across subjects and senders
-- [ ] Optional IMAP / SMTP client support for remote-only mailboxes
-- [ ] PGP / GPG message verification and signing
-
-See the [open issues](https://github.com/Kildahl/NightPost/issues) for a full list of proposed features (and known issues).
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- CONTRIBUTING -->
-## Contributing
-
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also simply open an issue with the tag `enhancement`.
-Don't forget to give the project a star! Thanks again!
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- LICENSE -->
 ## License
-
-Distributed under the MIT License. See [`LICENSE`](LICENSE) for more information.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- CONTACT -->
-## Contact
-
-Jacob Kildahl Lauritsen — [@Kildahl](https://github.com/Kildahl)
-
-Project Link: [https://github.com/Kildahl/NightPost](https://github.com/Kildahl/NightPost)
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- ACKNOWLEDGMENTS -->
-## Acknowledgments
-
-* [MimeKit](https://github.com/jstedfast/MimeKit) — Robust MIME parsing and RFC 5322 message handling
-* [Charmbracelet VHS](https://github.com/charmbracelet/vhs) — Terminal GIF and screenshot recording
-* [Best-README-Template](https://github.com/othneildrew/Best-README-Template) — README structure
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-
-<!-- MARKDOWN LINKS & IMAGES -->
-[contributors-shield]: https://img.shields.io/github/contributors/Kildahl/NightPost.svg?style=for-the-badge
-[contributors-url]: https://github.com/Kildahl/NightPost/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/Kildahl/NightPost.svg?style=for-the-badge
-[forks-url]: https://github.com/Kildahl/NightPost/network/members
-[stars-shield]: https://img.shields.io/github/stars/Kildahl/NightPost.svg?style=for-the-badge
-[stars-url]: https://github.com/Kildahl/NightPost/stargazers
-[issues-shield]: https://img.shields.io/github/issues/Kildahl/NightPost.svg?style=for-the-badge
-[issues-url]: https://github.com/Kildahl/NightPost/issues
-[license-shield]: https://img.shields.io/github/license/Kildahl/NightPost.svg?style=for-the-badge
-[license-url]: https://github.com/Kildahl/NightPost/blob/main/LICENSE
-[ci-shield]: https://img.shields.io/github/actions/workflow/status/Kildahl/NightPost/ci.yml?branch=main&style=for-the-badge&label=CI
-[ci-url]: https://github.com/Kildahl/NightPost/actions/workflows/ci.yml
-[product-screenshot]: docs/assets/nightpost-demo.gif
-[DotNet]: https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white
-[DotNet-url]: https://dotnet.microsoft.com/
-[CSharp]: https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=sharp&logoColor=white
-[CSharp-url]: https://learn.microsoft.com/en-us/dotnet/csharp/
-[Linux]: https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black
-[Linux-url]: https://www.kernel.org/
-[MimeKit]: https://img.shields.io/badge/MimeKit-00BCD4?style=for-the-badge
-[MimeKit-url]: https://github.com/jstedfast/MimeKit
+Licensed under the [MIT License](LICENSE).

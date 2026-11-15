@@ -1,0 +1,72 @@
+name: Generate VHS Screenshots & GIF
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  generate-screenshots:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.message, '[screenshots]') ||
+      contains(toJSON(github.event.commits.*.message), '[screenshots]') ||
+      contains(github.event.head_commit.message, '[vhs]') ||
+      contains(toJSON(github.event.commits.*.message), '[vhs]')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install VHS, ttyd, Chromium, and FFmpeg
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends \
+            chromium ffmpeg fonts-dejavu-core python3 ca-certificates curl
+          curl -fsSL https://github.com/tsl0922/ttyd/releases/latest/download/ttyd.x86_64 -o /usr/local/bin/ttyd
+          chmod +x /usr/local/bin/ttyd
+          VHS_VER=$(curl -fsSL https://api.github.com/repos/charmbracelet/vhs/releases/latest | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>console.log(JSON.parse(d).tag_name.replace(/^v/,'')))")
+          curl -fsSL "https://github.com/charmbracelet/vhs/releases/download/v${VHS_VER}/vhs_${VHS_VER}_Linux_x86_64.tar.gz" -o /tmp/vhs.tar.gz
+          tar -xzf /tmp/vhs.tar.gz -C /tmp
+          find /tmp -maxdepth 3 -name vhs -type f -exec cp {} /usr/local/bin/vhs \;
+          chmod +x /usr/local/bin/vhs
+          vhs --version
+
+      - name: Install .NET 10 SDK
+        run: |
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+          chmod +x /tmp/dotnet-install.sh
+          /tmp/dotnet-install.sh --channel 10.0 --install-dir "$HOME/.dotnet"
+          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+          echo "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"
+
+      - name: Publish self-contained NightPost demo binary
+        run: |
+          dotnet publish src/NightPost/NightPost.csproj \
+            -c Release \
+            -r linux-x64 \
+            --self-contained true \
+            -o /tmp/nightpost-demo/bin
+
+      - name: Setup synthetic demo Maildir and record with VHS
+        env:
+          VHS_NO_SANDBOX: "true"
+        run: |
+          python3 docs/demo/setup_demo.py
+          HOME=/tmp/nightpost-demo/home TERM=xterm-256color COLORTERM=truecolor vhs docs/demo/demo.tape
+          cp /tmp/nightpost-demo/out/*.png /tmp/nightpost-demo/out/*.gif docs/assets/
+          ls -lh docs/assets/
+
+      - name: Commit and push updated assets
+        run: |
+          git config user.name "forgejo-actions[bot]"
+          git config user.email "actions@git.jacobkildahl.dk"
+          if [ -n "$(git status --porcelain docs/assets)" ]; then
+            git add docs/assets/*.png docs/assets/*.gif
+            git commit -m "Regenerate VHS screenshots and demo GIF [skip ci]"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          else
+            echo "No asset changes detected."
+          fi

@@ -1,4 +1,3 @@
-
 <div align="center">
 <p>
   <!--a href="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml"><img src="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml/badge.svg" alt="CI" /></a-->
@@ -11,7 +10,7 @@
   <img src="docs/assets/nightpost-logo.png" alt="NightPost"/>
 
 <br />
-<h1> Easy-to-use TUI mailbox client to read and write emails on your Linux mail server. </h1>
+<h1> TUI mailbox client to read and write emails </h1>
 
 <img src="docs/assets/nightpost-demo.gif" alt="NightPost Demo"/>
 </div>

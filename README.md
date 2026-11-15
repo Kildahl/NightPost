@@ -8,7 +8,7 @@
 </p>
 
 
-  <img src="docs/assets/nightpost-logo.jpg" alt="NightPost"/>
+  <img src="docs/assets/nightpost-logo.png" alt="NightPost"/>
 
 <br />
 <h1> Easy-to-use TUI mailbox client to read and write emails on your Linux mail server. </h1>

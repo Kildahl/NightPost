@@ -10,7 +10,7 @@
   <img src="docs/assets/nightpost-logo.png" alt="NightPost"/>
 
 <br />
-<h1> Mail Client </h1>
+<h1> Terminal Mail Client for your linux mails </h1>
 
 <img src="docs/assets/nightpost-demo.gif" alt="NightPost Demo"/>
 </div>

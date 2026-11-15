@@ -10,7 +10,7 @@
   <img src="docs/assets/nightpost-logo.png" alt="NightPost"/>
 
 <br />
-<h1> TUI mailbox client to read and write emails </h1>
+<h1> Mail Client </h1>
 
 <img src="docs/assets/nightpost-demo.gif" alt="NightPost Demo"/>
 </div>

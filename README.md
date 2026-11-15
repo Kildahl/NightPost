@@ -12,8 +12,11 @@
 <br />
 <h1> Terminal Mail Client for your linux mails </h1>
 
-<img src="docs/assets/nightpost-demo.gif" alt="NightPost Demo"/>
+<img src="docs/assets/nightpost-demo.gif" alt="NightPost Demo" width=80%/>
+
+
 </div>
+<br>
 
 Built for Linux mail servers with full conversation threading, multi-account auto-discovery, and dual **Maildir++** / **mbox** support:
  - **Maildir++**: Stores each email as an individual file across `new/`, `cur/`, and `tmp/` directories (commonly used by Postfix and Dovecot virtual mailboxes).

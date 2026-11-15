@@ -1,0 +1,42 @@
+name: Build & Test
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.message, '[build]') ||
+      contains(toJSON(github.event.commits.*.message), '[build]')
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10 SDK
+        run: |
+          curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+          chmod +x /tmp/dotnet-install.sh
+          /tmp/dotnet-install.sh --channel 10.0 --install-dir "$HOME/.dotnet"
+          echo "$HOME/.dotnet" >> "$GITHUB_PATH"
+          echo "DOTNET_ROOT=$HOME/.dotnet" >> "$GITHUB_ENV"
+
+      - name: Restore dependencies
+        run: dotnet restore NightPost.sln
+
+      - name: Build (Release, warnings as errors)
+        run: dotnet build NightPost.sln -c Release --no-restore -warnaserror
+
+      - name: Run unit tests
+        run: dotnet test NightPost.sln -c Release --no-build --verbosity normal
+
+      - name: Publish release bundle
+        run: |
+          dotnet publish src/NightPost/NightPost.csproj -c Release -r linux-x64 --self-contained false -o dist/nightpost
+          cp -r themes dist/nightpost/themes
+          cp config.json dist/nightpost/config.json
+          tar -czf dist/nightpost-linux-x64.tar.gz -C dist nightpost
+          ls -lh dist/nightpost-linux-x64.tar.gz

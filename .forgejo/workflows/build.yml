@@ -12,7 +12,22 @@ jobs:
       contains(github.event.head_commit.message, '[build]') ||
       contains(toJSON(github.event.commits.*.message), '[build]')
 
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian 12 (Bookworm)
+            image: node:20-bookworm
+          - name: Debian 13 (Trixie)
+            image: node:22-trixie
+
+    container:
+      image: ${{ matrix.image }}
+
     steps:
+      - name: Show OS info
+        run: cat /etc/os-release
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -34,6 +49,7 @@ jobs:
         run: dotnet test NightPost.sln -c Release --no-build --verbosity normal
 
       - name: Publish release bundle
+        if: matrix.name == 'Debian 12 (Bookworm)'
         run: |
           dotnet publish src/NightPost/NightPost.csproj -c Release -r linux-x64 --self-contained false -o dist/nightpost
           cp -r themes dist/nightpost/themes

@@ -150,8 +150,24 @@ jobs:
           FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           API="${GITHUB_SERVER_URL}/api/v1/repos/${GITHUB_REPOSITORY}/releases"
-          BODY=$(printf '{"tag_name":"%s","target_commitish":"%s","name":"NightPost %s","body":"Automated release for commit `%s`.\n\n### Included Assets\n- `nightpost-%s-linux-x64.tar.gz` — Self-contained single-file binary, themes, and config\n- `nightpost_%s_amd64.deb` — Debian/Ubuntu package (installs `nightpost`, `np`, `/etc/nightpost/`)\n- `SHA256SUMS.txt` — SHA-256 checksums","draft":false,"prerelease":false}' \
-            "${TAG}" "${GITHUB_SHA}" "${TAG}" "${GITHUB_SHA::7}" "${TAG}" "${VERSION}")
+          BODY=$(node -e '
+            const payload = {
+              tag_name: process.env.TAG,
+              target_commitish: process.env.GITHUB_SHA,
+              name: `NightPost ${process.env.TAG}`,
+              body: [
+                `Automated release for commit \`${process.env.GITHUB_SHA.slice(0, 7)}\`.`,
+                "",
+                "### Included Assets",
+                `- \`nightpost-${process.env.TAG}-linux-x64.tar.gz\` — Self-contained single-file binary, themes, and config`,
+                `- \`nightpost_${process.env.VERSION}_amd64.deb\` — Debian/Ubuntu package (installs \`nightpost\`, \`np\`, \`/etc/nightpost/\`)`,
+                "- `SHA256SUMS.txt` — SHA-256 checksums"
+              ].join("\n"),
+              draft: false,
+              prerelease: false
+            };
+            process.stdout.write(JSON.stringify(payload));
+          ')
 
           RESP=$(curl -sS -w "\n%{http_code}" -X POST "${API}" \
             -H "Authorization: token ${FORGEJO_TOKEN}" \

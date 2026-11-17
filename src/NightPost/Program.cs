@@ -64,7 +64,7 @@ public static class Program
     /// </summary>
     private static void PrintHelp()
     {
-        Console.WriteLine("NightPost — Blade Runner 2049 Linux Maildir & Mbox TUI (.NET 10)");
+        Console.WriteLine("NightPost — Termainal Local Mail Clinet using Maildir & Mbox");
         Console.WriteLine();
         Console.WriteLine("Usage:");
         Console.WriteLine("  nightpost (or np)          Auto-detect account (via ~/Maildir or /etc/aliases) and open TUI");

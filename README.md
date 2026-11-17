@@ -98,7 +98,7 @@ np --list
 
 ### Prerequisites
 - Linux (`x86_64` or `arm64`)
-- [.NET 10.0 SDK or Runtime](https://dotnet.microsoft.com/download)
+- [.NET 10.0 SDK or Runtime](https://dotnet.microsoft.com/download) for building local
 
 ### Build & Deploy
 ```bash

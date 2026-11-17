@@ -1,0 +1,18 @@
+{
+  "Name": "Norton Commander",
+  "Background": "#000084",
+  "HeaderBackground": "#005F87",
+  "HeaderForeground": "#FFFF55",
+  "BorderColor": "#55FFFF",
+  "SelectionBackground": "#00AAAA",
+  "SelectionForeground": "#000000",
+  "UnreadForeground": "#FFFF55",
+  "ReadForeground": "#E5E7EB",
+  "ThreadBranchColor": "#55FFFF",
+  "AccentColor": "#55FFFF",
+  "StatusBarBackground": "#005F87",
+  "StatusBarForeground": "#FFFFFF",
+  "MutedForeground": "#60A5FA",
+  "InputBackground": "#000055",
+  "InputForeground": "#FFFFFF"
+}

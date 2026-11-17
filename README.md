@@ -153,6 +153,7 @@ Themes live in `/etc/nightpost/themes/` (or `~/.config/nightpost/themes/`) as si
 - `lasvegas-amber.json` (Warm monochromatic amber terminal)
 - `light.json` (High-contrast Daylight Paper light theme)
 - `matrix.json` (Classic CRT phosphor green Matrix theme)
+- `norton-commander.json` (Classic DOS royal blue & yellow Norton Commander theme)
 
 
 ## License

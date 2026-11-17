@@ -86,10 +86,15 @@ Down
 Sleep 2.0s
 Screenshot "/tmp/nightpost-demo/out/theme-lasvegas-amber.png"
 
-# Theme switching: Matrix Phosphor)
+# Theme switching: Matrix Phosphor
 Down
 Sleep 2.0s
 Screenshot "/tmp/nightpost-demo/out/theme-matrix-phosphor.png"
+
+# Theme switching: Norton Commander
+Down
+Sleep 3.0s
+Screenshot "/tmp/nightpost-demo/out/theme-norton-commander.png"
 
 Type "q"
 Sleep 3.0s

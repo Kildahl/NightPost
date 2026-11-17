@@ -57,11 +57,11 @@ jobs:
           python3 docs/demo/setup_demo.py
           HOME=/tmp/nightpost-demo/home TERM=xterm-256color COLORTERM=truecolor vhs docs/demo/demo.tape
           ffmpeg -y -i /tmp/nightpost-demo/out/nightpost-demo.mp4 \
-            -vf "fps=12,scale=1280:-1:flags=lanczos,palettegen=stats_mode=diff" \
+            -vf "fps=12,palettegen=stats_mode=diff" \
             /tmp/nightpost-demo/palette.png
           ffmpeg -y -i /tmp/nightpost-demo/out/nightpost-demo.mp4 \
             -i /tmp/nightpost-demo/palette.png \
-            -lavfi "fps=12,scale=1280:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5" \
+            -lavfi "fps=12[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5" \
             /tmp/nightpost-demo/out/nightpost-demo.gif
           cp /tmp/nightpost-demo/out/*.png /tmp/nightpost-demo/out/*.gif docs/assets/
           ls -lh docs/assets/

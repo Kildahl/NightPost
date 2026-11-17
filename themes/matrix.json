@@ -1,0 +1,18 @@
+{
+  "Name": "Matrix Phosphor",
+  "Background": "#030A04",
+  "HeaderBackground": "#071A0A",
+  "HeaderForeground": "#00FF41",
+  "BorderColor": "#008F11",
+  "SelectionBackground": "#008F11",
+  "SelectionForeground": "#E6FFE9",
+  "UnreadForeground": "#00FF41",
+  "ReadForeground": "#52B765",
+  "ThreadBranchColor": "#39FF14",
+  "AccentColor": "#00FF41",
+  "StatusBarBackground": "#071A0A",
+  "StatusBarForeground": "#A7F3B5",
+  "MutedForeground": "#1E5629",
+  "InputBackground": "#051207",
+  "InputForeground": "#00FF41"
+}

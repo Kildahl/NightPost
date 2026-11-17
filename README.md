@@ -151,6 +151,8 @@ Themes live in `/etc/nightpost/themes/` (or `~/.config/nightpost/themes/`) as si
 - `bladerunner2049.json` (Default dark cyber-noir)
 - `lapd-baseline.json` (Cool cyan / navy terminal)
 - `lasvegas-amber.json` (Warm monochromatic amber terminal)
+- `light.json` (High-contrast Daylight Paper light theme)
+- `matrix.json` (Classic CRT phosphor green Matrix theme)
 
 
 ## License

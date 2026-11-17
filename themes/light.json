@@ -1,0 +1,18 @@
+{
+  "Name": "Daylight Paper",
+  "Background": "#F8FAFC",
+  "HeaderBackground": "#E2E8F0",
+  "HeaderForeground": "#0369A1",
+  "BorderColor": "#CBD5E1",
+  "SelectionBackground": "#0284C7",
+  "SelectionForeground": "#FFFFFF",
+  "UnreadForeground": "#B45309",
+  "ReadForeground": "#334155",
+  "ThreadBranchColor": "#BE185D",
+  "AccentColor": "#0284C7",
+  "StatusBarBackground": "#E2E8F0",
+  "StatusBarForeground": "#0F172A",
+  "MutedForeground": "#64748B",
+  "InputBackground": "#FFFFFF",
+  "InputForeground": "#0F172A"
+}

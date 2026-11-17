@@ -60,7 +60,7 @@ public sealed class SendmailService : ISendmailService
             var message = new MimeMessage();
             string senderAddress = account.EmailAddress.Contains('@', StringComparison.Ordinal)
                 ? account.EmailAddress
-                : $"{account.EmailAddress}@{Environment.MachineName}";
+                : $"{account.EmailAddress}@{ResolveSystemMailDomain()}";
             string senderName = account.IsMbox ? account.EmailAddress : account.DisplayName;
             message.From.Add(new MailboxAddress(senderName, senderAddress));
 
@@ -164,5 +164,38 @@ public sealed class SendmailService : ISendmailService
             errorMessage = ex.Message;
             return false;
         }
+    }
+
+    /// <summary>
+    /// Resolves the system mail domain from the configured mailname file (e.g. /etc/mailname),
+    /// falling back to <see cref="Environment.MachineName"/> when the file does not exist or is empty.
+    /// </summary>
+    /// <returns>The resolved mail domain or the local machine name.</returns>
+    private string ResolveSystemMailDomain()
+    {
+        if (!string.IsNullOrWhiteSpace(_config.MailnameFilePath) && File.Exists(_config.MailnameFilePath))
+        {
+            try
+            {
+                string content = File.ReadAllText(_config.MailnameFilePath).Trim();
+                if (!string.IsNullOrWhiteSpace(content))
+                {
+                    int newlineIndex = content.IndexOfAny(new[] { '\r', '\n' });
+                    string firstLine = newlineIndex >= 0
+                        ? content.Substring(0, newlineIndex).Trim()
+                        : content;
+                    if (!string.IsNullOrWhiteSpace(firstLine))
+                    {
+                        return firstLine;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // Fall back to Environment.MachineName if /etc/mailname is unreadable.
+            }
+        }
+
+        return Environment.MachineName;
     }
 }

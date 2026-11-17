@@ -48,6 +48,11 @@ public sealed class AppConfig
     public string AliasesFilePath { get; set; } = "/etc/aliases";
 
     /// <summary>
+    /// Gets or sets the path to the system mailname file used to qualify bare local sender addresses (e.g. /etc/mailname).
+    /// </summary>
+    public string MailnameFilePath { get; set; } = "/etc/mailname";
+
+    /// <summary>
     /// Gets or sets the path to the local sendmail binary.
     /// </summary>
     public string SendmailPath { get; set; } = "/usr/sbin/sendmail";

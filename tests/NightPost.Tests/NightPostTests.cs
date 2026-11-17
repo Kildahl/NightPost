@@ -526,6 +526,68 @@ public sealed class NightPostTests
         Assert.Equal('2', buffer.GetCell(dateColX, 4).Character);
     }
 
+    /// <summary>
+    /// Verifies that SendmailService qualifies bare local account names using MailnameFilePath (/etc/mailname)
+    /// and falls back to Environment.MachineName when the mailname file is absent.
+    /// </summary>
+    [Fact]
+    public void SendmailService_QualifiesLocalAccountWithMailname_AndFallsBackToMachineName()
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "nightpost-sendmail-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Directory.CreateDirectory(tempDir);
+            string spool = Path.Combine(tempDir, "mail");
+            File.WriteAllText(spool, string.Empty);
+
+            string capturedMailPath = Path.Combine(tempDir, "captured.eml");
+            string mockSendmailPath = Path.Combine(tempDir, "mock-sendmail.sh");
+            File.WriteAllText(mockSendmailPath, $"#!/bin/sh\ncat > \"{capturedMailPath}\"\n");
+            if (!OperatingSystem.IsWindows())
+            {
+                File.SetUnixFileMode(
+                    mockSendmailPath,
+                    UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            }
+
+            string mailnameFile = Path.Combine(tempDir, "mailname");
+            File.WriteAllText(mailnameFile, "wallace.com\n");
+
+            var account = new MailAccount("root", "root", spool, isMbox: true, userHome: tempDir);
+
+            // 1. With mailname file present -> uses wallace.com
+            var configWithMailname = new AppConfig
+            {
+                SendmailPath = mockSendmailPath,
+                MailnameFilePath = mailnameFile
+            };
+            var sendmailWithMailname = new SendmailService(configWithMailname, new MaildirService(configWithMailname));
+            bool sent1 = sendmailWithMailname.SendEmail(account, "joi@wallace.com", string.Empty, "Test 1", "Body 1", null, out string? err1);
+            Assert.True(sent1);
+            Assert.Null(err1);
+            Assert.Contains("root@wallace.com", File.ReadAllText(capturedMailPath), StringComparison.Ordinal);
+
+            // 2. With mailname file missing -> falls back to Environment.MachineName
+            var configFallback = new AppConfig
+            {
+                SendmailPath = mockSendmailPath,
+                MailnameFilePath = Path.Combine(tempDir, "nonexistent-mailname")
+            };
+            var sendmailFallback = new SendmailService(configFallback, new MaildirService(configFallback));
+            bool sent2 = sendmailFallback.SendEmail(account, "joi@wallace.com", string.Empty, "Test 2", "Body 2", null, out string? err2);
+            Assert.True(sent2);
+            Assert.Null(err2);
+            Assert.Contains($"root@{Environment.MachineName}", File.ReadAllText(capturedMailPath), StringComparison.Ordinal);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, recursive: true);
+            }
+        }
+    }
+
     private static MailItem CreateTestMail(
         string messageId,
         string? inReplyTo,

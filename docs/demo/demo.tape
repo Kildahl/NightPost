@@ -42,7 +42,9 @@ Sleep 1.0s
 Down
 Sleep 1.0s
 Enter
-Sleep 2.0s
+Sleep 3.0s
+Type "a"
+Sleep 1.0s
 Up
 Sleep 1.0s
 Enter
@@ -71,22 +73,22 @@ Sleep 2s
 Type "t"
 Sleep 800ms
 Down
-Sleep 3.0s
+Sleep 2.0s
 Screenshot "/tmp/nightpost-demo/out/theme-daylight-paper.png"
 
 # Theme switching: lapd-baseline
 Down
-Sleep 3.0s
+Sleep 2.0s
 Screenshot "/tmp/nightpost-demo/out/theme-lapd-baseline.png"
 
 # Theme switching: lasvegas-amber
 Down
-Sleep 3.0s
+Sleep 2.0s
 Screenshot "/tmp/nightpost-demo/out/theme-lasvegas-amber.png"
 
 # Theme switching: Matrix Phosphor)
 Down
-Sleep 3.0s
+Sleep 2.0s
 Screenshot "/tmp/nightpost-demo/out/theme-matrix-phosphor.png"
 
 Type "q"

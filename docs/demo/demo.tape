@@ -1,10 +1,11 @@
 Output "/tmp/nightpost-demo/out/nightpost-demo.gif"
 
 Set Shell "bash"
-Set FontSize 15
-Set Width 1200
-Set Height 680
-Set Padding 12
+Set FontFamily "JetBrains Mono"
+Set FontSize 24
+Set Width 1920
+Set Height 1080
+Set Padding 20
 Set Framerate 24
 Set TypingSpeed 45ms
 Set Theme "Catppuccin Mocha"

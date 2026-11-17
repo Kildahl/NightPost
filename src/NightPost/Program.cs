@@ -64,7 +64,7 @@ public static class Program
     /// </summary>
     private static void PrintHelp()
     {
-        Console.WriteLine("NightPost — Termainal Local Mail Clinet using Maildir & Mbox");
+        Console.WriteLine("NightPost — Terminal Mail Clinet for Maildir & mbox");
         Console.WriteLine();
         Console.WriteLine("Usage:");
         Console.WriteLine("  nightpost (or np)          Auto-detect account (via ~/Maildir or /etc/aliases) and open TUI");

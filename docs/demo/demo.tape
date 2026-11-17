@@ -10,10 +10,11 @@ Set Framerate 24
 Set TypingSpeed 45ms
 Set Theme "Catppuccin Mocha"
 
-Type "nightpost"
-Sleep 0.5s
+Hide
+Type "/tmp/nightpost-demo/bin/nightpost"
 Enter
-Sleep 3.0s
+Sleep 2.0s
+Show
 
 Screenshot "/tmp/nightpost-demo/out/inbox-bladerunner2049.png"
 

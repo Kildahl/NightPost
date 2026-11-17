@@ -18,32 +18,35 @@ Show
 
 Screenshot "/tmp/nightpost-demo/out/inbox-bladerunner2049.png"
 
+Sleep 2.0s
 Down
 Sleep 400ms
 Down
-Sleep 400ms
+Sleep 2.0s
 Enter
-Sleep 2s
+Sleep 2.0s
 Screenshot "/tmp/nightpost-demo/out/reader-view.png"
 
 Escape
-Sleep 700ms
+Sleep 3.0s
 
 # Folder menu
 Type "f"
-Sleep 2s
+Sleep 3.0s
 Escape
-Sleep 600ms
+Sleep 2.0s
 
 # Account switcher -> k@lapd.gov -> Tab back
 Type "a"
 Sleep 1.0s
 Down
-Sleep 500ms
+Sleep 1.0s
 Enter
-Sleep 2s
-Tab
-Sleep 2s
+Sleep 2.0s
+Down
+Sleep 1.0s
+Enter
+Sleep 1.0s
 
 # Compose & Send
 Type "n"
@@ -64,9 +67,14 @@ Screenshot "/tmp/nightpost-demo/out/compose-view.png"
 Ctrl+S
 Sleep 2s
 
-# Theme switching: lapd-baseline
+# Theme switching: Daylight Paper
 Type "t"
 Sleep 800ms
+Down
+Sleep 1.0s
+Screenshot "/tmp/nightpost-demo/out/theme-daylight-paper.png"
+
+# Theme switching: lapd-baseline
 Down
 Sleep 1.0s
 Screenshot "/tmp/nightpost-demo/out/theme-lapd-baseline.png"
@@ -76,13 +84,12 @@ Down
 Sleep 1.0s
 Screenshot "/tmp/nightpost-demo/out/theme-lasvegas-amber.png"
 
-# Theme switching: Daylight Paper
-Down
-Sleep 1.0s
-
 # Theme switching: Matrix Phosphor)
 Down
 Sleep 1.0s
+Screenshot "/tmp/nightpost-demo/out/theme-matrix-phosphor.png"
 
+Type "q"
+Sleep 3.0s
 Type "q"
 Sleep 300ms

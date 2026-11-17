@@ -96,6 +96,16 @@ np --list
 
 ## Installation & Building from Source
 
+### Pre-built Releases
+> [!TIP]
+> Pre-built, self-contained binaries (no `.NET` runtime required) are available on the **[Releases](releases)** page:
+> - **Debian / Ubuntu (`.deb`)**: Download `nightpost_<version>_amd64.deb` and install with:
+>   ```bash
+>   sudo apt install ./nightpost_<version>_amd64.deb
+>   ```
+>   *(Installs `nightpost`, `np`, `/etc/nightpost/themes/`, and `/etc/nightpost/config.json`.)*
+> - **Generic Linux (`x64` `.tar.gz`)**: Download `nightpost-v<version>-linux-x64.tar.gz`, extract it, and run `./nightpost`.
+
 ### Prerequisites
 - Linux (`x86_64` or `arm64`)
 - [.NET 10.0 SDK or Runtime](https://dotnet.microsoft.com/download) for building local

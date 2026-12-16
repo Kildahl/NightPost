@@ -1,0 +1,133 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.1.15). Leave empty to use v0.1.<run_number>.'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore, build, and test
+        run: |
+          dotnet restore NightPost.sln
+          dotnet build NightPost.sln -c Release --no-restore -warnaserror
+          dotnet test NightPost.sln -c Release --no-build --verbosity normal
+
+      - name: Determine release version
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && -n "${{ inputs.tag }}" ]]; then
+            TAG="${{ inputs.tag }}"
+            [[ "${TAG}" == v* ]] || TAG="v${TAG}"
+          elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+          else
+            TAG="v0.1.${GITHUB_RUN_NUMBER}"
+          fi
+          VERSION="${TAG#v}"
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "Releasing NightPost ${TAG} (version ${VERSION})"
+
+      - name: Publish self-contained linux-x64 binary
+        run: |
+          dotnet publish src/NightPost/NightPost.csproj \
+            -c Release \
+            -r linux-x64 \
+            --self-contained true \
+            -p:PublishSingleFile=true \
+            -p:EnableCompressionInSingleFile=true \
+            -p:Version="${VERSION}" \
+            -o out/bin
+
+      - name: Build .tar.gz archive
+        run: |
+          mkdir -p "out/tarball/nightpost-${TAG}-linux-x64"
+          cp out/bin/nightpost "out/tarball/nightpost-${TAG}-linux-x64/"
+          cp -r themes "out/tarball/nightpost-${TAG}-linux-x64/"
+          cp config.json LICENSE README.md "out/tarball/nightpost-${TAG}-linux-x64/"
+          mkdir -p out/release
+          tar -czf "out/release/nightpost-${TAG}-linux-x64.tar.gz" -C out/tarball "nightpost-${TAG}-linux-x64"
+
+      - name: Build .deb package
+        run: |
+          PKG_DIR="out/deb/nightpost_${VERSION}_amd64"
+          mkdir -p "${PKG_DIR}/DEBIAN"
+          mkdir -p "${PKG_DIR}/usr/bin"
+          mkdir -p "${PKG_DIR}/etc/nightpost/themes"
+          mkdir -p "${PKG_DIR}/usr/share/doc/nightpost"
+
+          cp out/bin/nightpost "${PKG_DIR}/usr/bin/nightpost"
+          chmod 0755 "${PKG_DIR}/usr/bin/nightpost"
+          ln -s nightpost "${PKG_DIR}/usr/bin/np"
+
+          cp themes/*.json "${PKG_DIR}/etc/nightpost/themes/"
+          cp config.json "${PKG_DIR}/etc/nightpost/config.json"
+          cp LICENSE README.md "${PKG_DIR}/usr/share/doc/nightpost/"
+
+          printf '%s\n' \
+            "Package: nightpost" \
+            "Version: ${VERSION}" \
+            "Section: mail" \
+            "Priority: optional" \
+            "Architecture: amd64" \
+            "Depends: libc6, libgcc-s1, libstdc++6, zlib1g" \
+            "Maintainer: Jacob Kildahl Lauritsen <https://github.com/Kildahl/NightPost>" \
+            "Description: Terminal Mail Client for Maildir & mbox" \
+            " NightPost (np) is a 24-bit TrueColor terminal mail client for Linux" \
+            " supporting Maildir++ virtual mailboxes, local mbox spools, RFC 5322" \
+            " conversation threading, and live-switchable cyber-noir themes." \
+            > "${PKG_DIR}/DEBIAN/control"
+
+          printf '%s\n' "/etc/nightpost/config.json" > "${PKG_DIR}/DEBIAN/conffiles"
+
+          dpkg-deb --build --root-owner-group "${PKG_DIR}" "out/release/nightpost_${VERSION}_amd64.deb"
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd out/release
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES=$(cat <<EOF
+          Automated release for commit \`${GITHUB_SHA::7}\`.
+
+          ### Included Assets
+          - \`nightpost-${TAG}-linux-x64.tar.gz\` — Self-contained single-file binary, themes, and config (no .NET runtime required)
+          - \`nightpost_${VERSION}_amd64.deb\` — Debian/Ubuntu package (installs \`nightpost\`, \`np\`, \`/etc/nightpost/\`)
+          - \`SHA256SUMS.txt\` — SHA-256 checksums
+          EOF
+          )
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" out/release/* --clobber
+          else
+            gh release create "${TAG}" out/release/* \
+              --title "NightPost ${TAG}" \
+              --notes "${NOTES}" \
+              --target "${GITHUB_SHA}"
+          fi

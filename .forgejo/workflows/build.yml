@@ -128,7 +128,7 @@ jobs:
             "Architecture: amd64" \
             "Depends: libc6, libgcc-s1, libstdc++6, zlib1g" \
             "Maintainer: Jacob Kildahl Lauritsen <https://github.com/Kildahl/NightPost>" \
-            "Description: Terminal Mail Clinet for Maildir & mbox" \
+            "Description: Terminal Mail Client for Maildir & mbox" \
             " NightPost (np) is a 24-bit TrueColor terminal mail client for Linux" \
             " supporting Maildir++ virtual mailboxes, local mbox spools, RFC 5322" \
             " conversation threading, and live-switchable cyber-noir themes." \

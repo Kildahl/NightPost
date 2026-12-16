@@ -69,7 +69,7 @@ jobs:
       - name: Commit and push updated assets
         run: |
           git config user.name "forgejo-actions[bot]"
-          git config user.email "actions@git.jacobkildahl.dk"
+          git config user.email "forgejo-actions[bot]@users.noreply.local"
           if [ -n "$(git status --porcelain docs/assets)" ]; then
             git add docs/assets/*.png docs/assets/*.gif
             git commit -m "Regenerate VHS screenshots and demo GIF [skip ci]"

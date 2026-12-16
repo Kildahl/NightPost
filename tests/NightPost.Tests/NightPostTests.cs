@@ -212,7 +212,7 @@ public sealed class NightPostTests
                 "From a@x Mon Nov  9 10:00:00 2026\nFrom: a@x\nTo: root\nSubject: One\nMessage-ID: <1@x>\nDate: Mon, 09 Nov 2026 10:00:00 +0000\n\nBody one\n\n" +
                 "From b@x Mon Nov  9 11:00:00 2026\nFrom: b@x\nTo: root\nSubject: Two\nMessage-ID: <2@x>\nDate: Mon, 09 Nov 2026 11:00:00 +0000\n\nBody two\n\n");
 
-            var account = new MailAccount("root", "root", spool, isMbox: true);
+            var account = new MailAccount("root", "root", spool, isMbox: true, userHome: tempDir);
             var service = new MaildirService(new AppConfig());
 
             IReadOnlyList<MailItem> items = service.LoadMailboxItems(account, out _);

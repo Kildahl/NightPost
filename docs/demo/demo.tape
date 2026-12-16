@@ -24,8 +24,9 @@ Sleep 400ms
 Down
 Sleep 2.0s
 Enter
-Sleep 2.0s
+Sleep 1.0s
 Screenshot "/tmp/nightpost-demo/out/reader-view.png"
+Sleep 1.0s
 
 Escape
 Sleep 3.0s
@@ -64,8 +65,9 @@ Sleep 300ms
 Tab
 Sleep 200ms
 Type "See you on the spinner pad."
-Sleep 700ms
+Sleep 500ms
 Screenshot "/tmp/nightpost-demo/out/compose-view.png"
+Sleep 500ms
 Ctrl+S
 Sleep 2s
 
@@ -73,28 +75,33 @@ Sleep 2s
 Type "t"
 Sleep 800ms
 Down
-Sleep 2.0s
+Sleep 1.0s
 Screenshot "/tmp/nightpost-demo/out/theme-daylight-paper.png"
+Sleep 1.0s
 
 # Theme switching: lapd-baseline
 Down
-Sleep 2.0s
+Sleep 1.0s
 Screenshot "/tmp/nightpost-demo/out/theme-lapd-baseline.png"
+Sleep 1.0s
 
 # Theme switching: lasvegas-amber
 Down
-Sleep 2.0s
+Sleep 1.0s
 Screenshot "/tmp/nightpost-demo/out/theme-lasvegas-amber.png"
+Sleep 1.0s
 
 # Theme switching: Matrix Phosphor
 Down
-Sleep 2.0s
+Sleep 1.0s
 Screenshot "/tmp/nightpost-demo/out/theme-matrix-phosphor.png"
+Sleep 1.0s
 
 # Theme switching: Norton Commander
 Down
-Sleep 3.0s
+Sleep 1.5s
 Screenshot "/tmp/nightpost-demo/out/theme-norton-commander.png"
+Sleep 1.5s
 
 Type "q"
 Sleep 3.0s

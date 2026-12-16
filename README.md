@@ -35,12 +35,22 @@
 <a id="why-nightpost"></a>
 ## Why NightPost?
 
-**NightPost** (`nightpost` / `np`) is a lightweight, zero-configuration **Linux terminal email client (TUI)** designed for system administrators, self-hosters, and developers running mail servers or inspecting local spools. Unlike complex `.muttrc` setups or legacy line-mode tools such as `bsd-mailx`, `mail`, and `alpine`, NightPost reads **Maildir++** trees and **mbox** files directly from disk — giving you instant conversation threading, multi-account switching, HTML-to-text rendering, and live 24-bit TrueColor themes over SSH with zero IMAP/POP3 daemons required.
+**NightPost** (`nightpost` / `np`) is a lightweight, zero-configuration **Linux terminal email client (TUI)** designed for system administrators, self-hosters, and developers running mail servers or inspecting local spools. Built as a modern alternative to **`mail` / `mailx` (`bsd-mailx`, `s-nail`)**, **`Mutt` / `NeoMutt`**, **`Alpine`**, and **`aerc`**, NightPost reads **Maildir++** trees and **mbox** files directly from disk — giving you instant conversation threading, multi-account switching, HTML-to-text rendering, and live 24-bit TrueColor themes over SSH with zero IMAP/POP3 daemons required.
 
 | Format | Typical Linux Setup | Supported Paths &amp; Features |
 | :--- | :--- | :--- |
 | **Maildir++** | Postfix &amp; Dovecot virtual domains, `~/Maildir` | `/var/mail/vhosts/<domain>/<user>/Maildir` (`new/`, `cur/`, `tmp/`, `.Sent`, `.Trash`, custom folders) |
 | **mbox** | Local system, cron &amp; daemon mail spools | `/var/mail/<user>`, `/var/spool/mail/<user>`, `$MAIL`, `~/mbox`, `~/.nightpost/trash.mbox`, `~/.nightpost/folders/*.mbox` |
+
+### Modern Alternative to Classic Linux Mail Clients
+
+| Client | Focus | Setup Required | Local Maildir++ &amp; mbox Experience |
+| :--- | :--- | :--- | :--- |
+| **NightPost (`np`)** | Modern 24-bit TrueColor TUI for local server &amp; spool mail | **Zero config** (auto-discovers accounts &amp; folders) | Native Maildir++ &amp; mbox, live themes, RFC 5322 threading, HTML-to-text |
+| **`mail` / `mailx` / `s-nail`** | Classic POSIX line-mode CLI reader &amp; scripting | Minimal | Line-mode only — no interactive TUI or visual thread tree |
+| **`Mutt` / `NeoMutt`** | Power-user keyboard-driven mail client | Extensive `.muttrc` configuration | Supported, requires manual account &amp; folder config |
+| **`Alpine`** | Classic menu-driven terminal client | Interactive setup menus | Supported, legacy interface &amp; styling |
+| **`aerc`** | Multi-protocol async terminal client (IMAP/JMAP/Maildir) | `accounts.conf` + `aerc.conf` | Maildir supported via config; not focused on zero-config local mbox spools |
 
 <a id="key-features"></a>
 ## Key Features

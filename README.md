@@ -8,7 +8,7 @@
   </p>
 
   <p>
-    <!-- <a href="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml"><img src="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a> -->
+    <a href="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml"><img src="https://github.com/Kildahl/NightPost/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
     <img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET 10.0" />
     <img src="https://img.shields.io/badge/platform-Linux%20x64%20%7C%20arm64-FCC624?logo=linux&logoColor=black" alt="Linux x64 and arm64" />
     <img src="https://img.shields.io/badge/UI-24--bit%20TrueColor%20TUI-00E5FF" alt="24-bit TrueColor TUI" />

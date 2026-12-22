@@ -54,11 +54,44 @@ public interface IMaildirService
     bool MoveMail(MailItem item, MailAccount account, string destinationFolderKey, out string? errorMessage);
 
     /// <summary>
+    /// Moves multiple mail items to the specified destination folder within the account.
+    /// For mbox accounts, updates each source file once in descending index order to prevent index shifts.
+    /// </summary>
+    /// <param name="items">The mail items to move.</param>
+    /// <param name="account">The owning mail account.</param>
+    /// <param name="destinationFolderKey">The destination folder key.</param>
+    /// <param name="errorMessage">Outputs the first error message encountered, if any.</param>
+    /// <returns>The number of messages successfully moved.</returns>
+    int MoveMails(IReadOnlyList<MailItem> items, MailAccount account, string destinationFolderKey, out string? errorMessage);
+
+    /// <summary>
     /// Marks a message as read (Seen) by moving it to cur/ and ensuring the S flag is set.
     /// </summary>
     /// <param name="item">The mail item to mark as read.</param>
     /// <param name="account">The owning mail account.</param>
     void MarkAsRead(MailItem item, MailAccount account);
+
+    /// <summary>
+    /// Marks a message as unread (unseen) by removing the S flag (Maildir) or R status flag (mbox).
+    /// </summary>
+    /// <param name="item">The mail item to mark as unread.</param>
+    /// <param name="account">The owning mail account.</param>
+    void MarkAsUnread(MailItem item, MailAccount account);
+
+    /// <summary>
+    /// Marks multiple messages as read or unread in a single batch operation.
+    /// For mbox accounts, updates each source file once to avoid redundant rewrites.
+    /// </summary>
+    /// <param name="items">The mail items to update.</param>
+    /// <param name="account">The owning mail account.</param>
+    /// <param name="isUnread">True to mark all targets unread; false to mark all read.</param>
+    /// <param name="errorMessage">Outputs the first error message encountered, if any.</param>
+    /// <returns>The number of messages updated.</returns>
+    int MarkMultipleReadState(
+        IReadOnlyList<MailItem> items,
+        MailAccount account,
+        bool isUnread,
+        out string? errorMessage);
 
     /// <summary>
     /// Marks a message as replied by ensuring the R and S flags are set on its Maildir filename.
@@ -73,6 +106,21 @@ public interface IMaildirService
     /// <param name="item">The mail item to move to Trash.</param>
     /// <param name="account">The owning mail account.</param>
     void MoveToTrash(MailItem item, MailAccount account);
+
+    /// <summary>
+    /// Moves multiple messages to Trash, or permanently deletes any that are already in Trash.
+    /// For mbox accounts, updates each source file once in descending index order to prevent index shifts.
+    /// </summary>
+    /// <param name="items">The mail items to trash or permanently delete.</param>
+    /// <param name="account">The owning mail account.</param>
+    /// <param name="permanentlyDeletedCount">Outputs the number of messages permanently deleted from Trash.</param>
+    /// <param name="errorMessage">Outputs the first error message encountered, if any.</param>
+    /// <returns>The total number of messages trashed or permanently deleted.</returns>
+    int MoveMultipleToTrash(
+        IReadOnlyList<MailItem> items,
+        MailAccount account,
+        out int permanentlyDeletedCount,
+        out string? errorMessage);
 
     /// <summary>
     /// Writes a copy of an outgoing RFC 5322 message into the account's .Sent/cur/ directory.

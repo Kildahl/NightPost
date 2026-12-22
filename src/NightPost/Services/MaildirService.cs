@@ -251,27 +251,9 @@ public sealed class MaildirService : IMaildirService
         {
             if (account.IsMbox)
             {
-                string destFile;
-                if (string.Equals(destinationFolderKey, MailFolderInfo.INBOX_KEY, StringComparison.Ordinal))
+                string? destFile = ResolveMboxDestinationFile(account, destinationFolderKey, out errorMessage);
+                if (destFile is null)
                 {
-                    destFile = account.MaildirPath;
-                }
-                else if (string.Equals(destinationFolderKey, MailFolderInfo.ARCHIVE_KEY, StringComparison.Ordinal))
-                {
-                    destFile = Path.Combine(account.UserHome, "mbox");
-                }
-                else if (string.Equals(destinationFolderKey, MailFolderInfo.TRASH_KEY, StringComparison.Ordinal))
-                {
-                    destFile = GetTrashMboxPath(account);
-                }
-                else if (destinationFolderKey.StartsWith("MBOX:", StringComparison.Ordinal))
-                {
-                    string name = destinationFolderKey.Substring(5);
-                    destFile = Path.Combine(GetCustomFoldersDir(account), $"{name}.mbox");
-                }
-                else
-                {
-                    errorMessage = "Unknown destination folder.";
                     return false;
                 }
 
@@ -342,6 +324,244 @@ public sealed class MaildirService : IMaildirService
             errorMessage = ex.Message;
             return false;
         }
+    }
+
+    /// <inheritdoc />
+    public int MoveMails(IReadOnlyList<MailItem> items, MailAccount account, string destinationFolderKey, out string? errorMessage)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(account);
+        ArgumentNullException.ThrowIfNull(destinationFolderKey);
+
+        errorMessage = null;
+        if (items.Count == 0)
+        {
+            return 0;
+        }
+
+        if (account.IsMbox)
+        {
+            string? destFile = ResolveMboxDestinationFile(account, destinationFolderKey, out errorMessage);
+            if (destFile is null)
+            {
+                return 0;
+            }
+
+            return MoveMboxItemsBatch(items, account, destFile, permanentlyDeleteMatchingDest: false, out _, out errorMessage);
+        }
+
+        int movedCount = 0;
+        foreach (MailItem item in items)
+        {
+            if (MoveMail(item, account, destinationFolderKey, out string? itemError))
+            {
+                movedCount++;
+            }
+            else if (errorMessage is null && !string.IsNullOrEmpty(itemError))
+            {
+                errorMessage = itemError;
+            }
+        }
+
+        return movedCount;
+    }
+
+    /// <inheritdoc />
+    public int MoveMultipleToTrash(
+        IReadOnlyList<MailItem> items,
+        MailAccount account,
+        out int permanentlyDeletedCount,
+        out string? errorMessage)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(account);
+
+        permanentlyDeletedCount = 0;
+        errorMessage = null;
+        if (items.Count == 0)
+        {
+            return 0;
+        }
+
+        if (account.IsMbox)
+        {
+            string trashPath = GetTrashMboxPath(account);
+            return MoveMboxItemsBatch(items, account, trashPath, permanentlyDeleteMatchingDest: true, out permanentlyDeletedCount, out errorMessage);
+        }
+
+        string trashRoot = Path.Combine(account.MaildirPath, ".Trash");
+        int processedCount = 0;
+
+        foreach (MailItem item in items)
+        {
+            try
+            {
+                string? currentFolderRoot = Path.GetDirectoryName(Path.GetDirectoryName(item.FilePath));
+                bool isPermanent = string.Equals(currentFolderRoot, trashRoot, StringComparison.OrdinalIgnoreCase);
+
+                MoveToTrash(item, account);
+                processedCount++;
+                if (isPermanent)
+                {
+                    permanentlyDeletedCount++;
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage ??= ex.Message;
+            }
+        }
+
+        return processedCount;
+    }
+
+    /// <summary>
+    /// Resolves the filesystem path for an mbox destination folder key.
+    /// </summary>
+    /// <param name="account">The owning mbox account.</param>
+    /// <param name="destinationFolderKey">The destination folder key.</param>
+    /// <param name="errorMessage">Outputs an error message if the key is unknown.</param>
+    /// <returns>The resolved mbox path, or null if invalid.</returns>
+    private static string? ResolveMboxDestinationFile(MailAccount account, string destinationFolderKey, out string? errorMessage)
+    {
+        errorMessage = null;
+        if (string.Equals(destinationFolderKey, MailFolderInfo.INBOX_KEY, StringComparison.Ordinal))
+        {
+            return account.MaildirPath;
+        }
+
+        if (string.Equals(destinationFolderKey, MailFolderInfo.ARCHIVE_KEY, StringComparison.Ordinal))
+        {
+            return Path.Combine(account.UserHome, "mbox");
+        }
+
+        if (string.Equals(destinationFolderKey, MailFolderInfo.TRASH_KEY, StringComparison.Ordinal))
+        {
+            return GetTrashMboxPath(account);
+        }
+
+        if (destinationFolderKey.StartsWith("MBOX:", StringComparison.Ordinal))
+        {
+            string name = destinationFolderKey.Substring(5);
+            return Path.Combine(GetCustomFoldersDir(account), $"{name}.mbox");
+        }
+
+        errorMessage = "Unknown destination folder.";
+        return null;
+    }
+
+    /// <summary>
+    /// Moves or permanently deletes multiple mbox messages grouped by source file, rewriting each file once
+    /// and removing chunks in descending index order to avoid index shifts.
+    /// </summary>
+    /// <param name="items">The mbox items to process.</param>
+    /// <param name="account">The owning mbox account.</param>
+    /// <param name="destFile">The target mbox file path (e.g. Archive, Trash, or custom folder).</param>
+    /// <param name="permanentlyDeleteMatchingDest">True to permanently remove items already in <paramref name="destFile"/>.</param>
+    /// <param name="permanentlyDeletedCount">Outputs the number of permanently deleted items.</param>
+    /// <param name="errorMessage">Outputs the first error message encountered, if any.</param>
+    /// <returns>The total number of messages moved or permanently deleted.</returns>
+    private static int MoveMboxItemsBatch(
+        IReadOnlyList<MailItem> items,
+        MailAccount account,
+        string destFile,
+        bool permanentlyDeleteMatchingDest,
+        out int permanentlyDeletedCount,
+        out string? errorMessage)
+    {
+        permanentlyDeletedCount = 0;
+        errorMessage = null;
+        int totalProcessed = 0;
+
+        var groupedBySource = new Dictionary<string, List<MailItem>>(StringComparer.OrdinalIgnoreCase);
+        foreach (MailItem item in items)
+        {
+            string sourceFile = !string.IsNullOrEmpty(item.FilePath) && File.Exists(item.FilePath)
+                ? item.FilePath
+                : account.MaildirPath;
+
+            if (!groupedBySource.TryGetValue(sourceFile, out List<MailItem>? group))
+            {
+                group = new List<MailItem>();
+                groupedBySource[sourceFile] = group;
+            }
+
+            group.Add(item);
+        }
+
+        foreach (KeyValuePair<string, List<MailItem>> entry in groupedBySource)
+        {
+            string sourceFile = entry.Key;
+            List<MailItem> groupItems = entry.Value;
+            bool sameFile = string.Equals(sourceFile, destFile, StringComparison.OrdinalIgnoreCase);
+
+            if (sameFile && !permanentlyDeleteMatchingDest)
+            {
+                errorMessage ??= "Message is already in this folder.";
+                continue;
+            }
+
+            try
+            {
+                List<string> chunks = MboxStore.ReadChunks(sourceFile);
+                var validItemsByIndex = new SortedDictionary<int, MailItem>();
+
+                foreach (MailItem item in groupItems)
+                {
+                    if (item.MboxIndex >= 0 && item.MboxIndex < chunks.Count && !validItemsByIndex.ContainsKey(item.MboxIndex))
+                    {
+                        validItemsByIndex[item.MboxIndex] = item;
+                    }
+                    else if (item.MboxIndex < 0 || item.MboxIndex >= chunks.Count)
+                    {
+                        errorMessage ??= "Message could not be found in source file.";
+                    }
+                }
+
+                if (validItemsByIndex.Count == 0)
+                {
+                    continue;
+                }
+
+                if (!sameFile)
+                {
+                    string? destDir = Path.GetDirectoryName(destFile);
+                    if (!string.IsNullOrEmpty(destDir) && !Directory.Exists(destDir))
+                    {
+                        Directory.CreateDirectory(destDir);
+                    }
+
+                    // Append in ascending order to preserve relative order in destination mbox.
+                    foreach (KeyValuePair<int, MailItem> kvp in validItemsByIndex)
+                    {
+                        MboxStore.AppendChunk(destFile, chunks[kvp.Key]);
+                        kvp.Value.FilePath = destFile;
+                    }
+                }
+
+                // Remove in descending index order so earlier removals never shift remaining indices.
+                List<int> indicesDesc = new List<int>(validItemsByIndex.Keys);
+                indicesDesc.Sort((a, b) => b.CompareTo(a));
+                foreach (int idx in indicesDesc)
+                {
+                    chunks.RemoveAt(idx);
+                }
+
+                MboxStore.WriteChunks(sourceFile, chunks);
+
+                totalProcessed += validItemsByIndex.Count;
+                if (sameFile && permanentlyDeleteMatchingDest)
+                {
+                    permanentlyDeletedCount += validItemsByIndex.Count;
+                }
+            }
+            catch (Exception ex)
+            {
+                errorMessage ??= ex.Message;
+            }
+        }
+
+        return totalProcessed;
     }
 
     /// <summary>
@@ -480,6 +700,134 @@ public sealed class MaildirService : IMaildirService
         }
 
         item.IsUnread = false;
+    }
+
+    /// <inheritdoc />
+    public void MarkAsUnread(MailItem item, MailAccount account)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(account);
+
+        if (account.IsMbox)
+        {
+            UpdateMboxStatus(item, account, "O");
+            item.IsUnread = true;
+            return;
+        }
+
+        if (!File.Exists(item.FilePath))
+        {
+            return;
+        }
+
+        string curDir = GetCurDirectoryFor(item, account);
+        EnsureDirectoryWithOwnership(curDir, account.MaildirPath);
+
+        string fileName = Path.GetFileName(item.FilePath);
+        string updatedFileName = RemoveFlagsFromMaildirFileName(fileName, 'S');
+        string destinationPath = Path.Combine(curDir, updatedFileName);
+
+        if (!string.Equals(item.FilePath, destinationPath, StringComparison.Ordinal))
+        {
+            File.Move(item.FilePath, destinationPath, overwrite: true);
+            ApplyOwnershipIfNeeded(destinationPath, account.MaildirPath);
+            item.FilePath = destinationPath;
+        }
+
+        item.IsUnread = true;
+    }
+
+    /// <inheritdoc />
+    public int MarkMultipleReadState(
+        IReadOnlyList<MailItem> items,
+        MailAccount account,
+        bool isUnread,
+        out string? errorMessage)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        ArgumentNullException.ThrowIfNull(account);
+
+        errorMessage = null;
+        if (items.Count == 0)
+        {
+            return 0;
+        }
+
+        int updatedCount = 0;
+        if (account.IsMbox)
+        {
+            string statusValue = isUnread ? "O" : "RO";
+            var groupedBySource = new Dictionary<string, List<MailItem>>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (MailItem item in items)
+            {
+                string sourceFile = !string.IsNullOrEmpty(item.FilePath) && File.Exists(item.FilePath)
+                    ? item.FilePath
+                    : account.MaildirPath;
+
+                if (!groupedBySource.TryGetValue(sourceFile, out List<MailItem>? group))
+                {
+                    group = new List<MailItem>();
+                    groupedBySource[sourceFile] = group;
+                }
+
+                group.Add(item);
+            }
+
+            foreach (KeyValuePair<string, List<MailItem>> entry in groupedBySource)
+            {
+                try
+                {
+                    List<string> chunks = MboxStore.ReadChunks(entry.Key);
+                    bool changed = false;
+
+                    foreach (MailItem item in entry.Value)
+                    {
+                        if (item.MboxIndex >= 0 && item.MboxIndex < chunks.Count)
+                        {
+                            chunks[item.MboxIndex] = MboxStore.SetStatus(chunks[item.MboxIndex], statusValue);
+                            item.IsUnread = isUnread;
+                            updatedCount++;
+                            changed = true;
+                        }
+                    }
+
+                    if (changed)
+                    {
+                        MboxStore.WriteChunks(entry.Key, chunks);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    errorMessage ??= ex.Message;
+                }
+            }
+
+            return updatedCount;
+        }
+
+        foreach (MailItem item in items)
+        {
+            try
+            {
+                if (isUnread)
+                {
+                    MarkAsUnread(item, account);
+                }
+                else
+                {
+                    MarkAsRead(item, account);
+                }
+
+                updatedCount++;
+            }
+            catch (Exception ex)
+            {
+                errorMessage ??= ex.Message;
+            }
+        }
+
+        return updatedCount;
     }
 
     /// <inheritdoc />
@@ -959,6 +1307,28 @@ public sealed class MaildirService : IMaildirService
         foreach (char flag in flagsToAdd)
         {
             flagSet.Add(flag);
+        }
+
+        string mergedFlags = new string(flagSet.ToArray());
+        return $"{baseName}:2,{mergedFlags}";
+    }
+
+    /// <summary>
+    /// Removes the specified Maildir flag characters from a Maildir filename while preserving remaining flags.
+    /// </summary>
+    /// <param name="fileName">The original Maildir filename.</param>
+    /// <param name="flagsToRemove">The flag characters to remove (e.g. 'S').</param>
+    /// <returns>The updated Maildir filename.</returns>
+    private static string RemoveFlagsFromMaildirFileName(string fileName, params char[] flagsToRemove)
+    {
+        int markerIndex = fileName.LastIndexOf(":2,", StringComparison.Ordinal);
+        string baseName = markerIndex >= 0 ? fileName.Substring(0, markerIndex) : fileName;
+        string existingFlags = markerIndex >= 0 ? fileName.Substring(markerIndex + 3) : string.Empty;
+
+        var flagSet = new SortedSet<char>(existingFlags);
+        foreach (char flag in flagsToRemove)
+        {
+            flagSet.Remove(flag);
         }
 
         string mergedFlags = new string(flagSet.ToArray());

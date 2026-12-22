@@ -16,6 +16,18 @@ public sealed class InboxView
     private int _scrollOffset;
     private string _idInputBuffer = string.Empty;
     private bool _isEnteringId;
+    private readonly HashSet<string> _markedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    private int? _selectionAnchorIndex;
+
+    /// <summary>
+    /// Gets the number of explicitly marked (multi-selected) mail items.
+    /// </summary>
+    public int MarkedCount => _markedKeys.Count;
+
+    /// <summary>
+    /// Gets a value indicating whether one or more mail items are currently multi-selected.
+    /// </summary>
+    public bool HasMarkedItems => _markedKeys.Count > 0;
 
     /// <summary>
     /// Gets a value indicating whether the user is currently typing a numeric ID in the status bar prompt.
@@ -133,11 +145,18 @@ public sealed class InboxView
 
     /// <summary>
     /// Moves the selection up or down by the specified delta.
+    /// Clears an active Shift-range selection while preserving individual Space-toggled marks.
     /// </summary>
     /// <param name="delta">The signed row offset.</param>
     /// <param name="itemCount">The total number of items.</param>
     public void MoveSelection(int delta, int itemCount)
     {
+        if (_selectionAnchorIndex is not null)
+        {
+            _markedKeys.Clear();
+            _selectionAnchorIndex = null;
+        }
+
         if (itemCount <= 0)
         {
             _selectedIndex = 0;
@@ -145,6 +164,283 @@ public sealed class InboxView
         }
 
         _selectedIndex = Math.Clamp(_selectedIndex + delta, 0, itemCount - 1);
+    }
+
+    /// <summary>
+    /// Computes a stable selection key for a <see cref="MailItem"/> that survives Maildir flag updates and inbox reloads.
+    /// </summary>
+    /// <param name="item">The mail item to identify.</param>
+    /// <returns>A stable identifier string.</returns>
+    public static string GetItemKey(MailItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        if (!string.IsNullOrWhiteSpace(item.MessageId))
+        {
+            return item.IsFromSentFolder
+                ? $"{item.MessageId}|sent"
+                : item.MessageId;
+        }
+
+        return item.MboxIndex >= 0
+            ? $"{item.FilePath}#{item.MboxIndex}"
+            : item.FilePath;
+    }
+
+    /// <summary>
+    /// Returns true if the given mail item is currently included in the multi-selection.
+    /// </summary>
+    /// <param name="item">The mail item to check.</param>
+    /// <returns>True if marked; otherwise false.</returns>
+    public bool IsItemMarked(MailItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return _markedKeys.Contains(GetItemKey(item));
+    }
+
+    /// <summary>
+    /// Clears all multi-selected items and resets the Shift-selection anchor.
+    /// </summary>
+    public void ClearSelection()
+    {
+        _markedKeys.Clear();
+        _selectionAnchorIndex = null;
+    }
+
+    /// <summary>
+    /// Removes any marked keys that are no longer present in the supplied display list.
+    /// </summary>
+    /// <param name="items">The current list of displayed items.</param>
+    public void PruneSelection(IReadOnlyList<MailItem> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        if (_markedKeys.Count == 0)
+        {
+            return;
+        }
+
+        var present = new HashSet<string>(items.Count, StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < items.Count; i++)
+        {
+            present.Add(GetItemKey(items[i]));
+        }
+
+        _markedKeys.IntersectWith(present);
+        if (_markedKeys.Count == 0)
+        {
+            _selectionAnchorIndex = null;
+        }
+    }
+
+    /// <summary>
+    /// Toggles the multi-selection mark on the currently highlighted row.
+    /// </summary>
+    /// <param name="items">The current list of displayed items.</param>
+    public void ToggleMarkCurrent(IReadOnlyList<MailItem> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        ClampSelection(items.Count);
+        _selectionAnchorIndex = null;
+        string key = GetItemKey(items[_selectedIndex]);
+        if (!_markedKeys.Add(key))
+        {
+            _markedKeys.Remove(key);
+        }
+    }
+
+    /// <summary>
+    /// Selects all displayed items, or clears selection if every item is already marked.
+    /// </summary>
+    /// <param name="items">The current list of displayed items.</param>
+    public void ToggleSelectAll(IReadOnlyList<MailItem> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        if (items.Count == 0)
+        {
+            ClearSelection();
+            return;
+        }
+
+        _selectionAnchorIndex = null;
+        bool allMarked = true;
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (!_markedKeys.Contains(GetItemKey(items[i])))
+            {
+                allMarked = false;
+                break;
+            }
+        }
+
+        _markedKeys.Clear();
+        if (!allMarked)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                _markedKeys.Add(GetItemKey(items[i]));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Extends or adjusts a contiguous Shift-selection range by moving the cursor by <paramref name="delta"/>.
+    /// </summary>
+    /// <param name="delta">The signed row offset to move.</param>
+    /// <param name="items">The current list of displayed items.</param>
+    public void ExtendSelection(int delta, IReadOnlyList<MailItem> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        ClampSelection(items.Count);
+        ExtendSelectionTo(Math.Clamp(_selectedIndex + delta, 0, items.Count - 1), items);
+    }
+
+    /// <summary>
+    /// Extends or adjusts a contiguous Shift-selection range from the anchor row to <paramref name="targetIndex"/>.
+    /// </summary>
+    /// <param name="targetIndex">The destination row index.</param>
+    /// <param name="items">The current list of displayed items.</param>
+    public void ExtendSelectionTo(int targetIndex, IReadOnlyList<MailItem> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        if (items.Count == 0)
+        {
+            return;
+        }
+
+        ClampSelection(items.Count);
+        if (_selectionAnchorIndex is null)
+        {
+            _selectionAnchorIndex = _selectedIndex;
+        }
+        else
+        {
+            _selectionAnchorIndex = Math.Clamp(_selectionAnchorIndex.Value, 0, items.Count - 1);
+        }
+
+        _selectedIndex = Math.Clamp(targetIndex, 0, items.Count - 1);
+
+        int start = Math.Min(_selectionAnchorIndex.Value, _selectedIndex);
+        int end = Math.Max(_selectionAnchorIndex.Value, _selectedIndex);
+
+        _markedKeys.Clear();
+        for (int i = start; i <= end; i++)
+        {
+            _markedKeys.Add(GetItemKey(items[i]));
+        }
+    }
+
+    /// <summary>
+    /// Returns the items targeted by delete or move actions: all marked items in display order if any are marked,
+    /// otherwise the single highlighted item.
+    /// </summary>
+    /// <param name="items">The current list of displayed items.</param>
+    /// <returns>The list of target <see cref="MailItem"/> instances.</returns>
+    public IReadOnlyList<MailItem> GetActionTargets(IReadOnlyList<MailItem> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        if (items.Count == 0)
+        {
+            return Array.Empty<MailItem>();
+        }
+
+        if (_markedKeys.Count > 0)
+        {
+            var targets = new List<MailItem>(_markedKeys.Count);
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (_markedKeys.Contains(GetItemKey(items[i])))
+                {
+                    targets.Add(items[i]);
+                }
+            }
+
+            if (targets.Count > 0)
+            {
+                return targets;
+            }
+        }
+
+        ClampSelection(items.Count);
+        return new[] { items[_selectedIndex] };
+    }
+
+    /// <summary>
+    /// Toggles selection for the entire conversation thread containing the highlighted row.
+    /// </summary>
+    /// <param name="items">The current list of displayed items.</param>
+    /// <param name="addedToSelection">Outputs true if the thread was selected; false if it was cleared.</param>
+    /// <returns>The number of messages belonging to the thread.</returns>
+    public int ToggleThreadSelection(IReadOnlyList<MailItem> items, out bool addedToSelection)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+
+        addedToSelection = false;
+        if (items.Count == 0)
+        {
+            return 0;
+        }
+
+        ClampSelection(items.Count);
+        _selectionAnchorIndex = null;
+
+        int start = _selectedIndex;
+        while (start > 0 && items[start].ThreadDepth > 0)
+        {
+            start--;
+        }
+
+        int end = start;
+        while (end + 1 < items.Count && items[end + 1].ThreadDepth > 0)
+        {
+            end++;
+        }
+
+        bool allMarked = true;
+        for (int i = start; i <= end; i++)
+        {
+            if (!_markedKeys.Contains(GetItemKey(items[i])))
+            {
+                allMarked = false;
+                break;
+            }
+        }
+
+        if (allMarked)
+        {
+            for (int i = start; i <= end; i++)
+            {
+                _markedKeys.Remove(GetItemKey(items[i]));
+            }
+
+            addedToSelection = false;
+        }
+        else
+        {
+            for (int i = start; i <= end; i++)
+            {
+                _markedKeys.Add(GetItemKey(items[i]));
+            }
+
+            addedToSelection = true;
+        }
+
+        return end - start + 1;
     }
 
     /// <summary>
@@ -281,7 +577,8 @@ public sealed class InboxView
         }
 
         string titleSuffix = $" // {folderName.ToUpperInvariant()} — {account.EmailAddress}";
-        string titleRight = $"Total: {items.Count}  Unread: {unreadCount} ";
+        string selectedPrefix = _markedKeys.Count > 0 ? $"Selected: {_markedKeys.Count}  " : string.Empty;
+        string titleRight = $"{selectedPrefix}Total: {items.Count}  Unread: {unreadCount} ";
         int titleLeftLength = TopBarHelper.WriteBrandTitle(buffer, theme, titleSuffix, width);
         if (width > titleLeftLength + titleRight.Length + 2)
         {
@@ -345,17 +642,26 @@ public sealed class InboxView
             int screenY = listStartY + rowOffset;
             MailItem item = items[itemIdx];
             bool isSelected = itemIdx == _selectedIndex;
+            bool isMarked = IsItemMarked(item);
 
-            string rowBg = isSelected ? theme.SelectionBackground : theme.Background;
+            string rowBg = isSelected
+                ? theme.SelectionBackground
+                : (isMarked ? ColorUtils.Blend(theme.SelectionBackground, theme.Background, 0.38) : theme.Background);
             string primaryFg = isSelected
                 ? theme.SelectionForeground
                 : (item.IsUnread ? theme.UnreadForeground : theme.ReadForeground);
             string idFg = isSelected ? theme.SelectionForeground : theme.AccentColor;
             string branchFg = isSelected ? theme.SelectionForeground : theme.ThreadBranchColor;
             string dateFg = isSelected ? theme.SelectionForeground : theme.MutedForeground;
-            bool rowBold = isSelected || item.IsUnread;
+            bool rowBold = isSelected || isMarked || item.IsUnread;
 
             buffer.FillRect(0, screenY, width, 1, ' ', primaryFg, rowBg, rowBold);
+
+            if (isMarked)
+            {
+                string markerFg = isSelected ? theme.SelectionForeground : theme.AccentColor;
+                buffer.WriteText(0, screenY, "▌", markerFg, rowBg, bold: true, 1);
+            }
 
             // ID Column
             string idText = item.SequentialId.ToString(CultureInfo.InvariantCulture).PadLeft(4) + " ";

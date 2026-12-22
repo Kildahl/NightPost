@@ -24,6 +24,7 @@ public sealed class TuiApplication : IDisposable
     private const int MODE_FOLDER_PICKER = 5;
     private const int MODE_MOVE_PICKER = 6;
     private const int MODE_CREATE_FOLDER = 7;
+    private const int MODE_ATTACHMENT_PICKER = 8;
 
     private readonly AppConfig _config;
     private readonly IAccountResolver _accountResolver;
@@ -47,7 +48,7 @@ public sealed class TuiApplication : IDisposable
     private int _currentMode = MODE_INBOX;
     private int _modeBeforeCompose = MODE_INBOX;
     private int _modeBeforeMove = MODE_INBOX;
-    private MailItem? _mailToMove;
+    private IReadOnlyList<MailItem> _mailsToMove = Array.Empty<MailItem>();
     private string _newFolderInput = string.Empty;
     private bool _isStartupAccountPicker;
     private bool _isRunning;
@@ -197,7 +198,8 @@ public sealed class TuiApplication : IDisposable
             case MODE_THEME_PICKER:
             case MODE_FOLDER_PICKER:
             case MODE_MOVE_PICKER:
-                if (_modeBeforeMove == MODE_OPEN_MAIL && _currentMode == MODE_MOVE_PICKER)
+            case MODE_ATTACHMENT_PICKER:
+                if (_currentMode == MODE_ATTACHMENT_PICKER || (_modeBeforeMove == MODE_OPEN_MAIL && _currentMode == MODE_MOVE_PICKER))
                 {
                     _openMailView.Render(buffer, theme, _activeAccount);
                 }
@@ -279,7 +281,9 @@ public sealed class TuiApplication : IDisposable
         switch (_currentMode)
         {
             case MODE_INBOX:
-                return "↑/↓:Select  0-9:ID  Enter:Open  m:Move  n:New  d/Del:Delete  Tab:Next Account  f:Folders  a:Accounts  t:Theme  Esc/q:Quit";
+                return _inboxView.HasMarkedItems
+                    ? $"Selected:{_inboxView.MarkedCount}  d/Del:Delete  m:Move  u:Read/Unread  c:Thread  Space/Ins:Toggle  Esc:Clear"
+                    : "↑/↓:Select  Shift+↑/↓:Range  Space/Ins:Mark  c:Thread  u:Read/Unread  Enter:Open  m:Move  d/Del:Delete  f:Folders  a:Accounts  t:Theme  q:Quit";
 
             case MODE_OPEN_MAIL:
             {
@@ -305,6 +309,9 @@ public sealed class TuiApplication : IDisposable
 
             case MODE_THEME_PICKER:
                 return "↑/↓:Preview Theme  Enter:Apply  Esc:Cancel  q:Quit";
+
+            case MODE_ATTACHMENT_PICKER:
+                return "↑/↓:Move  Shift+↑/↓:Range  Space/Ins:Toggle  Ctrl+A:All  Enter:Save Selected  Esc:Cancel";
 
             default:
                 return "Esc/q:Quit";
@@ -349,6 +356,10 @@ public sealed class TuiApplication : IDisposable
 
             case MODE_CREATE_FOLDER:
                 HandleCreateFolderKey(keyInfo);
+                break;
+
+            case MODE_ATTACHMENT_PICKER:
+                HandleAttachmentPickerKey(keyInfo);
                 break;
         }
     }
@@ -404,8 +415,38 @@ public sealed class TuiApplication : IDisposable
                 CycleAccount(keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift) ? -1 : 1);
                 return;
 
+            case ConsoleKey.A:
+                if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control))
+                {
+                    _inboxView.ToggleSelectAll(_displayItems);
+                    if (_inboxView.HasMarkedItems)
+                    {
+                        SetStatusNotification($"Selected all {_inboxView.MarkedCount} mail(s).");
+                    }
+                    else
+                    {
+                        SetStatusNotification("Selection cleared.");
+                    }
+
+                    return;
+                }
+
+                break;
+
+            case ConsoleKey.Spacebar:
+            case ConsoleKey.Insert:
+                _inboxView.ToggleMarkCurrent(_displayItems);
+                return;
+
             case ConsoleKey.Escape:
             case ConsoleKey.Backspace:
+                if (keyInfo.Key == ConsoleKey.Escape && _inboxView.HasMarkedItems)
+                {
+                    _inboxView.ClearSelection();
+                    SetStatusNotification("Selection cleared.");
+                    return;
+                }
+
                 if (!string.Equals(_activeFolderKey, MailFolderInfo.INBOX_KEY, StringComparison.Ordinal))
                 {
                     OpenFolder(MailFolderInfo.INBOX_KEY, "Inbox");
@@ -418,27 +459,75 @@ public sealed class TuiApplication : IDisposable
                 return;
 
             case ConsoleKey.UpArrow:
-                _inboxView.MoveSelection(-1, _displayItems.Count);
+                if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift))
+                {
+                    _inboxView.ExtendSelection(-1, _displayItems);
+                }
+                else
+                {
+                    _inboxView.MoveSelection(-1, _displayItems.Count);
+                }
+
                 return;
 
             case ConsoleKey.DownArrow:
-                _inboxView.MoveSelection(1, _displayItems.Count);
+                if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift))
+                {
+                    _inboxView.ExtendSelection(1, _displayItems);
+                }
+                else
+                {
+                    _inboxView.MoveSelection(1, _displayItems.Count);
+                }
+
                 return;
 
             case ConsoleKey.PageUp:
-                _inboxView.MoveSelection(-10, _displayItems.Count);
+                if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift))
+                {
+                    _inboxView.ExtendSelection(-10, _displayItems);
+                }
+                else
+                {
+                    _inboxView.MoveSelection(-10, _displayItems.Count);
+                }
+
                 return;
 
             case ConsoleKey.PageDown:
-                _inboxView.MoveSelection(10, _displayItems.Count);
+                if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift))
+                {
+                    _inboxView.ExtendSelection(10, _displayItems);
+                }
+                else
+                {
+                    _inboxView.MoveSelection(10, _displayItems.Count);
+                }
+
                 return;
 
             case ConsoleKey.Home:
-                _inboxView.SelectedIndex = 0;
+                if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift))
+                {
+                    _inboxView.ExtendSelectionTo(0, _displayItems);
+                }
+                else
+                {
+                    _inboxView.MoveSelection(-_displayItems.Count, _displayItems.Count);
+                }
+
                 return;
 
             case ConsoleKey.End:
-                _inboxView.SelectedIndex = Math.Max(0, _displayItems.Count - 1);
+                if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift))
+                {
+                    _inboxView.ExtendSelectionTo(Math.Max(0, _displayItems.Count - 1), _displayItems);
+                }
+                else
+                {
+                    _inboxView.MoveSelection(_displayItems.Count, _displayItems.Count);
+                }
+
                 return;
 
             case ConsoleKey.Enter:
@@ -464,8 +553,7 @@ public sealed class TuiApplication : IDisposable
             case 'm':
                 if (_displayItems.Count > 0)
                 {
-                    _inboxView.ClampSelection(_displayItems.Count);
-                    _mailToMove = _displayItems[_inboxView.SelectedIndex];
+                    _mailsToMove = _inboxView.GetActionTargets(_displayItems);
                     _modeBeforeMove = MODE_INBOX;
                     OpenMovePicker();
                 }
@@ -487,6 +575,20 @@ public sealed class TuiApplication : IDisposable
 
             case 't':
                 OpenThemePicker();
+                return;
+
+            case 'c':
+                if (_displayItems.Count > 0)
+                {
+                    int threadCount = _inboxView.ToggleThreadSelection(_displayItems, out bool added);
+                    SetStatusNotification(added
+                        ? $"Selected thread ({threadCount} mail(s))."
+                        : $"Cleared thread ({threadCount} mail(s)).");
+                }
+                return;
+
+            case 'u':
+                ToggleReadStateOnSelection();
                 return;
         }
     }
@@ -572,7 +674,7 @@ public sealed class TuiApplication : IDisposable
             case 'm':
                 if (_openMailView.CurrentMail is not null)
                 {
-                    _mailToMove = _openMailView.CurrentMail;
+                    _mailsToMove = new[] { _openMailView.CurrentMail };
                     _modeBeforeMove = MODE_OPEN_MAIL;
                     OpenMovePicker();
                 }
@@ -587,10 +689,14 @@ public sealed class TuiApplication : IDisposable
             case 's':
                 if (_openMailView.CurrentMail is not null && _openMailView.CurrentMail.Attachments.Count > 0)
                 {
-                    string defaultSaveDir = !string.IsNullOrWhiteSpace(_config.DefaultAttachmentsSaveDirectory)
-                        ? _config.DefaultAttachmentsSaveDirectory
-                        : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                    _openMailView.BeginAttachmentSavePrompt(defaultSaveDir);
+                    if (_openMailView.CurrentMail.Attachments.Count == 1)
+                    {
+                        _openMailView.BeginAttachmentSavePrompt(GetDefaultAttachmentSaveDir());
+                    }
+                    else
+                    {
+                        OpenAttachmentPicker();
+                    }
                 }
 
                 return;
@@ -768,7 +874,8 @@ public sealed class TuiApplication : IDisposable
     }
 
     /// <summary>
-    /// Moves the currently highlighted mail item in the Inbox view to .Trash/cur/.
+    /// Moves all marked mail items (or the highlighted item if none are marked) to Trash,
+    /// or permanently deletes them when already inside Trash.
     /// </summary>
     private void DeleteSelectedInboxMail()
     {
@@ -777,14 +884,200 @@ public sealed class TuiApplication : IDisposable
             return;
         }
 
-        _inboxView.ClampSelection(_displayItems.Count);
-        MailItem selected = _displayItems[_inboxView.SelectedIndex];
-        int deletedId = selected.SequentialId;
+        IReadOnlyList<MailItem> targets = _inboxView.GetActionTargets(_displayItems);
+        if (targets.Count == 0)
+        {
+            return;
+        }
 
-        _maildirService.MoveToTrash(selected, _activeAccount);
+        int processed = _maildirService.MoveMultipleToTrash(targets, _activeAccount, out int permanentCount, out string? error);
+        _inboxView.ClearSelection();
         ReloadActiveMailbox();
         _inboxView.ClampSelection(_displayItems.Count);
-        SetStatusNotification($"Moved mail #{deletedId} to .Trash");
+
+        if (processed == 0)
+        {
+            SetStatusNotification($"Delete failed: {error}");
+            return;
+        }
+
+        if (targets.Count == 1)
+        {
+            string verb = permanentCount > 0 ? $"Permanently deleted mail #{targets[0].SequentialId}" : $"Moved mail #{targets[0].SequentialId} to Trash";
+            SetStatusNotification(verb);
+        }
+        else if (permanentCount == processed)
+        {
+            SetStatusNotification($"Permanently deleted {processed} mail(s).");
+        }
+        else if (permanentCount > 0)
+        {
+            SetStatusNotification($"Processed {processed} mail(s) ({permanentCount} permanently deleted).");
+        }
+        else
+        {
+            SetStatusNotification($"Moved {processed} mail(s) to Trash.");
+        }
+    }
+
+    /// <summary>
+    /// Marks all targeted mails read if any are unread, or unread if all are already read.
+    /// </summary>
+    private void ToggleReadStateOnSelection()
+    {
+        if (_displayItems.Count == 0)
+        {
+            return;
+        }
+
+        IReadOnlyList<MailItem> targets = _inboxView.GetActionTargets(_displayItems);
+        if (targets.Count == 0)
+        {
+            return;
+        }
+
+        bool anyUnread = targets.Any(m => m.IsUnread);
+        bool targetUnread = !anyUnread;
+
+        int updated = _maildirService.MarkMultipleReadState(targets, _activeAccount, targetUnread, out string? error);
+        ReloadActiveMailbox();
+
+        if (updated == 0)
+        {
+            SetStatusNotification($"Update failed: {error}");
+            return;
+        }
+
+        string label = targetUnread ? "unread" : "read";
+        if (targets.Count == 1)
+        {
+            SetStatusNotification($"Marked mail #{targets[0].SequentialId} as {label}.");
+        }
+        else
+        {
+            SetStatusNotification($"Marked {updated} mail(s) as {label}.");
+        }
+    }
+
+    /// <summary>
+    /// Returns the default directory path used when prompting to save email attachments.
+    /// </summary>
+    private string GetDefaultAttachmentSaveDir()
+    {
+        return !string.IsNullOrWhiteSpace(_config.DefaultAttachmentsSaveDirectory)
+            ? _config.DefaultAttachmentsSaveDirectory
+            : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    }
+
+    /// <summary>
+    /// Opens a multi-select modal overlay allowing the user to pick which attachments to save.
+    /// </summary>
+    private void OpenAttachmentPicker()
+    {
+        MailItem? current = _openMailView.CurrentMail;
+        if (current is null || current.Attachments.Count == 0)
+        {
+            return;
+        }
+
+        var options = new List<(string Key, string Label, string Subtitle)>(current.Attachments.Count);
+        var initiallyChecked = new List<string>(current.Attachments.Count);
+
+        for (int i = 0; i < current.Attachments.Count; i++)
+        {
+            MailAttachmentInfo att = current.Attachments[i];
+            string key = i.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            double kb = Math.Max(0.1, att.SizeBytes / 1024.0);
+            options.Add((key, att.FileName, $"{kb:0.0} KB"));
+            initiallyChecked.Add(key);
+        }
+
+        _overlayPickerView.OpenMultiSelect(
+            "Select Attachments to Save",
+            options,
+            initiallyChecked,
+            "Space/Ins:Toggle  Shift+↑/↓:Range  Ctrl+A:All  Enter:Save  Esc:Cancel");
+        _currentMode = MODE_ATTACHMENT_PICKER;
+    }
+
+    /// <summary>
+    /// Handles keyboard input in the multi-select attachment picker overlay.
+    /// </summary>
+    private void HandleAttachmentPickerKey(ConsoleKeyInfo keyInfo)
+    {
+        if (keyInfo.Key == ConsoleKey.Escape || keyInfo.Key == ConsoleKey.Backspace)
+        {
+            _currentMode = MODE_OPEN_MAIL;
+            return;
+        }
+
+        if (keyInfo.Key == ConsoleKey.A && keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control))
+        {
+            _overlayPickerView.ToggleAllChecked();
+            return;
+        }
+
+        if (keyInfo.Key == ConsoleKey.Spacebar || keyInfo.Key == ConsoleKey.Insert)
+        {
+            _overlayPickerView.ToggleCurrentChecked();
+            return;
+        }
+
+        if (keyInfo.Key == ConsoleKey.UpArrow)
+        {
+            if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift))
+            {
+                _overlayPickerView.ExtendSelection(-1);
+            }
+            else
+            {
+                _overlayPickerView.MoveSelection(-1);
+            }
+
+            return;
+        }
+
+        if (keyInfo.Key == ConsoleKey.DownArrow)
+        {
+            if (keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift))
+            {
+                _overlayPickerView.ExtendSelection(1);
+            }
+            else
+            {
+                _overlayPickerView.MoveSelection(1);
+            }
+
+            return;
+        }
+
+        if (keyInfo.KeyChar == 'q' || keyInfo.KeyChar == 'Q')
+        {
+            _isRunning = false;
+            return;
+        }
+
+        if (keyInfo.Key == ConsoleKey.Enter)
+        {
+            IReadOnlyList<string> checkedKeys = _overlayPickerView.CheckedKeys;
+            if (checkedKeys.Count == 0)
+            {
+                SetStatusNotification("No attachments selected.");
+                return;
+            }
+
+            var indices = new List<int>(checkedKeys.Count);
+            foreach (string key in checkedKeys)
+            {
+                if (int.TryParse(key, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int idx))
+                {
+                    indices.Add(idx);
+                }
+            }
+
+            _currentMode = MODE_OPEN_MAIL;
+            _openMailView.BeginAttachmentSavePrompt(GetDefaultAttachmentSaveDir(), indices);
+        }
     }
 
     /// <summary>
@@ -1001,7 +1294,10 @@ public sealed class TuiApplication : IDisposable
             options.Add((folder.Key, folder.DisplayName, $"{folder.TotalCount} messages"));
         }
 
-        _overlayPickerView.Open("Move Mail to Folder", options, _activeFolderKey, "Use ↑/↓ to select destination folder, Enter to move, Esc to cancel");
+        string title = _mailsToMove.Count > 1
+            ? $"Move {_mailsToMove.Count} Mails to Folder"
+            : "Move Mail to Folder";
+        _overlayPickerView.Open(title, options, _activeFolderKey, "Use ↑/↓ to select destination folder, Enter to move, Esc to cancel");
         _currentMode = MODE_MOVE_PICKER;
     }
 
@@ -1034,14 +1330,34 @@ public sealed class TuiApplication : IDisposable
             return;
         }
 
-        if (keyInfo.Key == ConsoleKey.Enter && _overlayPickerView.SelectedKey is not null && _mailToMove is not null)
+        if (keyInfo.Key == ConsoleKey.Enter && _overlayPickerView.SelectedKey is not null && _mailsToMove.Count > 0)
         {
             string destKey = _overlayPickerView.SelectedKey;
-            bool moved = _maildirService.MoveMail(_mailToMove, _activeAccount, destKey, out string? error);
-            if (moved)
+            IReadOnlyList<MailItem> targets = _mailsToMove;
+            _mailsToMove = Array.Empty<MailItem>();
+
+            int movedCount = _maildirService.MoveMails(targets, _activeAccount, destKey, out string? error);
+            if (movedCount > 0)
             {
                 string destName = _maildirService.ListFolders(_activeAccount).FirstOrDefault(f => f.Key == destKey)?.DisplayName ?? destKey;
-                SetStatusNotification($"Moved mail #{_mailToMove.SequentialId} to {destName}.");
+                if (targets.Count == 1)
+                {
+                    SetStatusNotification($"Moved mail #{targets[0].SequentialId} to {destName}.");
+                }
+                else if (movedCount == targets.Count)
+                {
+                    SetStatusNotification($"Moved {movedCount} mail(s) to {destName}.");
+                }
+                else
+                {
+                    SetStatusNotification($"Moved {movedCount}/{targets.Count} mail(s) to {destName}. ({error})");
+                }
+
+                if (_modeBeforeMove == MODE_INBOX)
+                {
+                    _inboxView.ClearSelection();
+                }
+
                 _currentMode = MODE_INBOX;
                 ReloadActiveMailbox();
             }
@@ -1063,6 +1379,7 @@ public sealed class TuiApplication : IDisposable
         _activeFolderKey = folderKey;
         _activeFolderName = displayName;
         _inboxView.SelectedIndex = 0;
+        _inboxView.ClearSelection();
         _inboxView.ClearIdPrompt();
         _displayItems = Array.Empty<MailItem>();
         ReloadActiveMailbox();
@@ -1096,6 +1413,7 @@ public sealed class TuiApplication : IDisposable
         _activeFolderKey = MailFolderInfo.INBOX_KEY;
         _activeFolderName = "Inbox";
         _inboxView.SelectedIndex = 0;
+        _inboxView.ClearSelection();
         _inboxView.ClearIdPrompt();
         ReloadActiveMailbox();
         SetupWatchersForAccount(account);
@@ -1136,6 +1454,7 @@ public sealed class TuiApplication : IDisposable
         }
 
         _inboxView.ClampSelection(_displayItems.Count);
+        _inboxView.PruneSelection(_displayItems);
     }
 
     /// <summary>

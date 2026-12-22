@@ -58,8 +58,9 @@
 - **24-bit TrueColor Terminal UI**: Atomic, flicker-free double-buffered ANSI rendering with 6 bundled color themes switchable live (`t`).
 - **Full RFC 5322 Conversation Threading**: Groups related messages via `Message-ID`, `In-Reply-To`, and `References` headers into chronological reply trees (`└─ `), merging sent replies directly into threads.
 - **Zero-Config Account Auto-Discovery**: Automatically resolves mailboxes from `/var/mail/vhosts`, `/etc/aliases`, `$MAIL`, `/var/mail`, `/var/spool/mail`, and `~/Maildir` with read-permission filtering and dynamic `vmail` UID/GID lookup from `/etc/passwd`.
+- **Fast Multi-Selection &amp; Bulk Actions**: Range-select with `Shift+↑/↓/PgUp/PgDn/Home/End`, toggle individual mails with `Space`/`Ins`, select entire conversation threads (`c`), or select all (`Ctrl+A`) to batch delete, move, or mark read/unread (`u`) — with single-write mbox safety.
 - **Fast Numeric Jump-to-ID**: Type any sequential message ID (`0`–`9`) to jump straight to an email in large inboxes.
-- **Rich Message Reader &amp; Attachment Export**: Clean envelope headers, automatic HTML-to-plaintext conversion, word wrapping, and one-key attachment export (`s`).
+- **Rich Message Reader &amp; Selective Attachment Export**: Clean envelope headers, automatic HTML-to-plaintext conversion, word wrapping, and attachment export (`s` with a multi-select picker when a mail has multiple attachments).
 - **Integrated Mail Composer**: Compose (`n`) or reply (`r`) with automatic quote formatting, `/etc/mailname` sender domain qualification for bare local users (such as `root`), and local delivery via `sendmail`.
 - **Wide Unicode &amp; Emoji Alignment**: Built-in display-width engine ensuring emojis (such as `✅` or `🍺`) and multi-byte UTF-8 subjects never misalign table columns.
 
@@ -163,17 +164,23 @@ Switch between any color scheme live inside the TUI by pressing `t`:
 ### Inbox View
 | Key | Action |
 | :--- | :--- |
-| `↑` / `↓` | Move selection up or down |
+| `↑` / `↓` | Move selection up or down (clears a `Shift` range; keeps `Space`/`Ins` marks) |
+| `Shift+↑/↓` / `PgUp` / `PgDn` / `Home` / `End` | Range-select contiguous emails |
+| `Space` / `Ins` | Toggle selection mark on the current email |
+| `c` | Toggle selection of the entire conversation thread |
+| `Ctrl+A` | Select all emails / clear selection |
 | `0`–`9` | Type numeric ID to jump directly to any mail |
 | `Enter` | Open selected email |
-| `m` | Move selected email to another folder (Archive, Trash, or custom folder) |
+| `u` | Toggle read / unread on selected email(s) |
+| `m` | Move selected email(s) to another folder (Archive, Trash, or custom folder) |
+| `d` / `Delete` | Move selected email(s) to Trash (or permanently delete if already in Trash) |
 | `n` | Compose a new email |
-| `d` / `Delete` | Move email to Trash (or permanently delete if already in Trash) |
 | `Tab` | Switch to next discovered email account |
 | `f` | Open folder selector / create new folders |
 | `a` | Open account switcher overlay |
 | `t` | Open theme picker overlay |
-| `q` / `Esc` | Quit NightPost |
+| `Esc` | Clear active selection, return to Inbox, or quit |
+| `q` | Quit NightPost |
 
 ### Message Reader View
 | Key | Action |
@@ -181,10 +188,20 @@ Switch between any color scheme live inside the TUI by pressing `t`:
 | `↑` / `↓` | Scroll message body |
 | `r` | Reply to current message |
 | `m` | Move message to folder |
-| `s` | Save attachments to a directory |
+| `s` | Save attachment (opens multi-select picker when 2+ attachments are present) |
 | `d` / `Delete` | Delete current message |
 | `Esc` / `Backspace` | Return to Inbox |
 | `q` | Quit NightPost |
+
+### Attachment Picker Overlay
+| Key | Action |
+| :--- | :--- |
+| `↑` / `↓` | Move highlight |
+| `Shift+↑` / `↓` | Range-select attachments |
+| `Space` / `Ins` | Check or uncheck the highlighted attachment |
+| `Ctrl+A` | Toggle all attachments on or off |
+| `Enter` | Continue to save-directory prompt with selected attachments |
+| `Esc` / `Backspace` | Cancel and return to Message Reader |
 
 ### Mail Composer View
 | Key | Action |

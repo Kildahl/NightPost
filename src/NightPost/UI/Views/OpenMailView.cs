@@ -19,6 +19,7 @@ public sealed class OpenMailView
     private int _scrollOffset;
     private bool _isPromptingAttachmentSave;
     private string _saveDirectoryInput = string.Empty;
+    private IReadOnlyList<int>? _selectedAttachmentIndices;
 
     /// <summary>
     /// Gets the currently opened <see cref="MailItem"/>.
@@ -49,13 +50,24 @@ public sealed class OpenMailView
         _wrappedLines.Clear();
         _isPromptingAttachmentSave = false;
         _saveDirectoryInput = string.Empty;
+        _selectedAttachmentIndices = null;
     }
 
     /// <summary>
-    /// Starts the status-bar prompt to save attachments to a target directory.
+    /// Starts the status-bar prompt to save all attachments to a target directory.
     /// </summary>
     /// <param name="defaultDirectory">The default save directory.</param>
     public void BeginAttachmentSavePrompt(string defaultDirectory)
+    {
+        BeginAttachmentSavePrompt(defaultDirectory, selectedAttachmentIndices: null);
+    }
+
+    /// <summary>
+    /// Starts the status-bar prompt to save the specified attachment indices (or all if null) to a target directory.
+    /// </summary>
+    /// <param name="defaultDirectory">The default save directory.</param>
+    /// <param name="selectedAttachmentIndices">Zero-based attachment indices to save, or null to save all.</param>
+    public void BeginAttachmentSavePrompt(string defaultDirectory, IReadOnlyList<int>? selectedAttachmentIndices)
     {
         ArgumentNullException.ThrowIfNull(defaultDirectory);
 
@@ -66,6 +78,7 @@ public sealed class OpenMailView
 
         _isPromptingAttachmentSave = true;
         _saveDirectoryInput = defaultDirectory;
+        _selectedAttachmentIndices = selectedAttachmentIndices;
     }
 
     /// <summary>
@@ -75,6 +88,7 @@ public sealed class OpenMailView
     {
         _isPromptingAttachmentSave = false;
         _saveDirectoryInput = string.Empty;
+        _selectedAttachmentIndices = null;
     }
 
     /// <summary>
@@ -97,8 +111,9 @@ public sealed class OpenMailView
         if (keyInfo.Key == ConsoleKey.Enter)
         {
             string targetDir = _saveDirectoryInput.Trim();
+            IReadOnlyList<int>? indicesToSave = _selectedAttachmentIndices;
             CancelAttachmentSavePrompt();
-            statusMessage = SaveAttachmentsToDirectory(targetDir);
+            statusMessage = SaveAttachmentsToDirectory(targetDir, indicesToSave);
             return false;
         }
 
@@ -266,9 +281,10 @@ public sealed class OpenMailView
     }
 
     /// <summary>
-    /// Saves all attachments on the current mail to the specified target directory.
+    /// Saves the selected attachments (or all attachments when <paramref name="selectedIndices"/> is null)
+    /// on the current mail to the specified target directory.
     /// </summary>
-    private string SaveAttachmentsToDirectory(string directoryPath)
+    private string SaveAttachmentsToDirectory(string directoryPath, IReadOnlyList<int>? selectedIndices)
     {
         if (_currentMail is null || _currentMail.Attachments.Count == 0)
         {
@@ -288,11 +304,25 @@ public sealed class OpenMailView
             }
 
             int savedCount = 0;
-            foreach (MailAttachmentInfo att in _currentMail.Attachments)
+            if (selectedIndices is not null)
             {
-                string destPath = Path.Combine(directoryPath, att.FileName);
-                File.WriteAllBytes(destPath, att.Content);
-                savedCount++;
+                foreach (int idx in selectedIndices)
+                {
+                    if (idx >= 0 && idx < _currentMail.Attachments.Count)
+                    {
+                        MailAttachmentInfo att = _currentMail.Attachments[idx];
+                        File.WriteAllBytes(Path.Combine(directoryPath, att.FileName), att.Content);
+                        savedCount++;
+                    }
+                }
+            }
+            else
+            {
+                foreach (MailAttachmentInfo att in _currentMail.Attachments)
+                {
+                    File.WriteAllBytes(Path.Combine(directoryPath, att.FileName), att.Content);
+                    savedCount++;
+                }
             }
 
             return $"Saved {savedCount} attachment(s) to {directoryPath}";
